@@ -1,3005 +1,1690 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>My Wardrobe 我的衣櫃</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-cream: #FAF5EE;
-      --coffee-dark: #4A3326;
-      --coffee-main: #6B4A37;
-      --coffee-mid: #8C6650;
-      --coffee-light: #C8AE9B;
-      --coffee-soft: #EFE4D6;
-      --lace-cream: #FFFBF5;
-      --accent-rose: #C45B5B;
-      --text-dark: #3B281E;
-      --text-muted: #846A5B;
-      --shadow-soft: 0 6px 20px rgba(74, 51, 38, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    input, textarea {
-      user-select: text;
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: #E8DDD0;
-      font-family: 'Noto Sans TC', sans-serif;
-      color: var(--text-dark);
-      display: flex;
-      justify-content: center;
-      min-height: 100dvh;
-    }
-
-    #app {
-      width: 100%;
-      max-width: 480px;
-      min-height: 100dvh;
-      background-color: var(--bg-cream);
-      background-image: radial-gradient(#E3D4C3 0.75px, transparent 0.75px);
-      background-size: 16px 16px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      box-shadow: 0 0 30px rgba(59, 40, 30, 0.15);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* ================= 首頁：中央與右上角飽滿愛心 ================= */
-    #home-view {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-      padding: 24px 20px 140px;
-    }
-
-    .top-right-fav-btn {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: var(--lace-cream);
-      border: 2px solid var(--coffee-light);
-      color: var(--accent-rose);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--shadow-soft);
-      cursor: pointer;
-      z-index: 10;
-      transition: transform 0.18s ease;
-    }
-
-    .top-right-fav-btn:active {
-      transform: scale(0.92);
-    }
-
-    .home-title-wrap {
-      text-align: center;
-      pointer-events: none;
-      animation: fadeIn 0.6s ease;
-    }
-
-    .home-script-title {
-      font-family: 'Great Vibes', cursive;
-      font-size: 56px;
-      color: var(--coffee-main);
-      margin: 0;
-      line-height: 1.1;
-      text-shadow: 0 2px 6px rgba(107, 74, 55, 0.14);
-    }
-
-    .home-sub-hint {
-      margin-top: 8px;
-      font-size: 12px;
-      letter-spacing: 3px;
-      color: var(--text-muted);
-    }
-
-    /* ================= 仿蕾絲花邊底部導覽區 ================= */
-    #bottom-nav-wrapper {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      z-index: 40;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-    }
-
-    #bottom-nav-wrapper.collapsed {
-      transform: translate(-50%, 115%);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .lace-border-top {
-      width: 100%;
-      height: 26px;
-      display: block;
-      margin-bottom: -1px;
-    }
-
-    .bottom-nav-bar {
-      background: linear-gradient(180deg, var(--coffee-main) 0%, var(--coffee-dark) 100%);
-      padding: 4px 6px calc(14px + env(safe-area-inset-bottom));
-      display: grid;
-      grid-template-columns: repeat(3, 1fr) 58px repeat(3, 1fr);
-      align-items: center;
-      gap: 2px;
-      position: relative;
-    }
-
-    .nav-cat-btn {
-      background: transparent;
-      border: none;
-      padding: 6px 2px;
-      color: #FFFBF5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      transition: transform 0.16s ease, opacity 0.16s ease;
-    }
-
-    .nav-cat-btn:active {
-      transform: scale(0.92);
-      opacity: 0.75;
-    }
-
-    .nav-cat-label {
-      font-size: 11px;
-      font-weight: 400;
-      letter-spacing: 0.5px;
-      color: #FFFBF5;
-      white-space: nowrap;
-    }
-
-    .nav-add-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-    }
-
-    .nav-add-btn {
-      width: 54px;
-      height: 54px;
-      margin-top: -28px;
-      border-radius: 50%;
-      background: var(--coffee-dark);
-      color: #FFFBF5;
-      border: none;
-      box-shadow: 0 -3px 10px rgba(42, 26, 18, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.18s ease;
-    }
-
-    .nav-add-btn:active {
-      transform: scale(0.92);
-    }
-
-    /* ================= 衣櫃分類抽屜瀏覽頁 ================= */
-    #wardrobe-view {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 100dvh;
-      padding-bottom: 92px;
-    }
-
-    .drawer-header {
-      background: linear-gradient(180deg, var(--coffee-main) 0%, #5A3D2D 100%);
-      color: var(--lace-cream);
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-      padding: 12px 14px 14px;
-      box-shadow: 0 6px 18px rgba(74, 51, 38, 0.22);
-      position: sticky;
-      top: 0;
-      z-index: 25;
-      animation: slideDown 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .drawer-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .icon-circle-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 251, 245, 0.35);
-      background: rgba(255, 251, 245, 0.14);
-      color: var(--lace-cream);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .icon-circle-btn.dark {
-      background: var(--lace-cream);
-      color: var(--coffee-dark);
-      border-color: var(--coffee-light);
-      box-shadow: var(--shadow-soft);
-    }
-
-    .drawer-cat-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      max-width: 74%;
-    }
-    .drawer-cat-tabs::-webkit-scrollbar { display: none; }
-
-    .drawer-cat-tab {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: rgba(255, 251, 245, 0.14);
-      color: var(--lace-cream);
-      border: 1px solid transparent;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .drawer-cat-tab.active {
-      background: var(--lace-cream);
-      color: var(--coffee-dark);
-      font-weight: 600;
-    }
-
-    .filter-row {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 4px 0;
-      scrollbar-width: none;
-    }
-    .filter-row::-webkit-scrollbar { display: none; }
-
-    .subcat-chip {
-      padding: 5px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      background: rgba(255, 251, 245, 0.15);
-      color: var(--lace-cream);
-      border: 1px solid rgba(255, 251, 245, 0.25);
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .subcat-chip.active {
-      background: var(--coffee-soft);
-      color: var(--coffee-dark);
-      font-weight: 600;
-      border-color: var(--lace-cream);
-    }
-
-    .color-filter-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 8px 2px 2px;
-      margin-top: 4px;
-      border-top: 1px dashed rgba(255, 251, 245, 0.28);
-      scrollbar-width: none;
-    }
-    .color-filter-row::-webkit-scrollbar { display: none; }
-
-    .color-dot-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      background: none;
-      border: none;
-      padding: 2px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .color-swatch {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.55);
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-
-    .color-dot-btn.active .color-swatch {
-      transform: scale(1.18);
-      border-color: #FFF;
-      box-shadow: 0 0 0 2px var(--coffee-dark), 0 0 0 4px #FFF;
-    }
-
-    .color-dot-label {
-      font-size: 10px;
-      color: rgba(255, 251, 245, 0.85);
-    }
-
-    .drawer-handle {
-      width: 38px;
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 251, 245, 0.45);
-      margin: 8px auto 0;
-    }
-
-    .selection-banner {
-      background: var(--coffee-soft);
-      color: var(--coffee-dark);
-      padding: 8px 14px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--coffee-light);
-    }
-
-    /* 1排3列衣物網格 */
-    .grid-3-col {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding: 14px 12px;
-    }
-
-    .item-card {
-      border-radius: 12px;
-      overflow: hidden;
-      position: relative;
-      background: #F2EAE0;
-      box-shadow: 0 2px 8px rgba(74, 51, 38, 0.08);
-    }
-
-    .item-img-box {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      background: #F2EAE0;
-      position: relative;
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .item-img-box img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: opacity 0.65s ease-in-out;
-    }
-
-    .item-img-box img.slide-hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .slide-dots {
-      position: absolute;
-      bottom: 6px;
-      right: 6px;
-      display: flex;
-      gap: 3px;
-      background: rgba(59, 40, 30, 0.38);
-      padding: 2px 5px;
-      border-radius: 99px;
-      z-index: 3;
-    }
-
-    .slide-dot {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.5);
-    }
-
-    .slide-dot.active {
-      background: #FFF;
-    }
-
-    .card-heart-btn {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: rgba(255, 251, 245, 0.9);
-      border: 1px solid rgba(200, 174, 155, 0.6);
-      color: var(--accent-rose);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 4;
-    }
-
-    .card-checkbox {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      background: rgba(255, 251, 245, 0.92);
-      border: 2px solid var(--coffee-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: bold;
-      color: #FFF;
-      z-index: 5;
-      cursor: pointer;
-    }
-
-    .card-checkbox.checked {
-      background: var(--coffee-main);
-    }
-
-    .item-tags-overlay {
-      position: absolute;
-      bottom: 5px;
-      left: 5px;
-      max-width: calc(100% - 34px);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 3px;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .tag-pill {
-      font-size: 10px;
-      line-height: 1.2;
-      padding: 2px 5px;
-      border-radius: 5px;
-      background: rgba(255, 251, 245, 0.92);
-      color: var(--coffee-dark);
-      border: 1px solid rgba(223, 203, 183, 0.95);
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-    }
-
-    /* 左下與右下懸浮工具列 */
-    .floating-bottom-controls {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      padding: 0 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      pointer-events: none;
-      z-index: 30;
-    }
-
-    .floating-left-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: auto;
-    }
-
-    .floating-right-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: auto;
-    }
-
-    .edit-action-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .float-round-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--coffee-dark);
-      color: var(--lace-cream);
-      border: 2px solid var(--lace-cream);
-      box-shadow: 0 4px 12px rgba(59, 40, 30, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    .float-round-btn.active {
-      background: var(--accent-rose);
-    }
-
-    .edit-popup-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--lace-cream);
-      padding: 5px 10px;
-      border-radius: 99px;
-      border: 1.5px solid var(--coffee-main);
-      box-shadow: var(--shadow-soft);
-      animation: fadeIn 0.2s ease;
-    }
-
-    .selected-count-badge {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--coffee-dark);
-      padding: 0 4px;
-      white-space: nowrap;
-    }
-
-    .pill-action-btn {
-      border: none;
-      border-radius: 99px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .pill-action-btn.danger {
-      background: #FBE9E9;
-      color: #B84242;
-    }
-
-    .pill-action-btn.primary {
-      background: var(--coffee-main);
-      color: var(--lace-cream);
-    }
-
-    /* ================= 我的搭配總覽頁與資料夾內頁 ================= */
-    #collections-view, #folder-detail-view {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 100dvh;
-      padding-bottom: 84px;
-      transition: background-color 0.3s ease;
-    }
-
-    .subpage-header {
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(255, 251, 245, 0.78);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(107, 74, 55, 0.16);
-      position: sticky;
-      top: 0;
-      z-index: 25;
-    }
-
-    .subpage-title-group {
-      text-align: center;
-    }
-
-    .subpage-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--coffee-dark);
-      margin: 0;
-    }
-
-    .subpage-subtitle {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .folder-card {
-      background: rgba(255, 251, 245, 0.92);
-      border-radius: 14px;
-      border: 1px solid rgba(107, 74, 55, 0.22);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      box-shadow: 0 3px 10px rgba(74, 51, 38, 0.08);
-      cursor: pointer;
-    }
-
-    .folder-collage {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: #EFE5D8;
-      display: grid;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .folder-collage.count-0 {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-    }
-
-    .folder-collage.count-1 {
-      grid-template-columns: 1fr;
-    }
-
-    .folder-collage.count-2 {
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5px;
-    }
-
-    .folder-collage.count-3 {
-      grid-template-columns: 1.35fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 1.5px;
-    }
-
-    .folder-collage.count-3 img:first-child {
-      grid-row: 1 / 3;
-    }
-
-    .folder-collage img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .folder-name {
-      padding: 7px 6px;
-      font-size: 12px;
-      font-weight: 500;
-      text-align: center;
-      color: var(--coffee-dark);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .category-popover {
-      position: fixed;
-      top: 62px;
-      right: 16px;
-      width: 190px;
-      background: var(--lace-cream);
-      border: 1.5px solid var(--coffee-main);
-      border-radius: 16px;
-      box-shadow: 0 10px 26px rgba(59, 40, 30, 0.22);
-      z-index: 60;
-      overflow: hidden;
-      animation: fadeIn 0.18s ease;
-    }
-
-    .category-popover-header {
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--coffee-soft);
-      color: var(--coffee-dark);
-      border-bottom: 1px solid #DFCBB7;
-    }
-
-    .category-popover-list {
-      max-height: 240px;
-      overflow-y: auto;
-    }
-
-    .category-popover-item {
-      padding: 10px 12px;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid #F2E7DA;
-      cursor: pointer;
-    }
-
-    .category-popover-item.active {
-      background: #F6ECE0;
-      font-weight: 600;
-    }
-
-    .cat-color-badge {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.2);
-      flex-shrink: 0;
-    }
-
-    .category-popover-add {
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--coffee-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: #FFFDF9;
-      cursor: pointer;
-    }
-
-    /* ================= 彈窗 Modal 系統 ================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(42, 26, 18, 0.48);
-      backdrop-filter: blur(2px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 80;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      background: var(--lace-cream);
-      border-radius: 22px;
-      border: 2px solid var(--coffee-light);
-      padding: 18px 16px 20px;
-      box-shadow: 0 14px 36px rgba(42, 26, 18, 0.3);
-      animation: popUp 0.22s ease;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--coffee-dark);
-      margin: 0;
-    }
-
-    .modal-close-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: none;
-      background: var(--coffee-soft);
-      color: var(--coffee-dark);
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    /* ================= 放大檢視照片彈窗 ================= */
-    #modal-zoom-img {
-      z-index: 95;
-      background: rgba(24, 16, 12, 0.82);
-    }
-
-    .zoom-modal-box {
-      width: 100%;
-      max-width: 400px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      animation: popUp 0.2s ease;
-    }
-
-    .zoom-photo-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      border-radius: 18px;
-      overflow: hidden;
-      background: #2B1E17;
-      border: 2px solid var(--lace-cream);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-    }
-
-    .zoom-photo-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .zoom-top-actions {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      z-index: 5;
-    }
-
-    .zoom-circle-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--lace-cream);
-      color: var(--coffee-dark);
-      border: 2px solid var(--coffee-main);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .zoom-circle-btn:active {
-      transform: scale(0.92);
-    }
-
-    .zoom-dots-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .zoom-dot-btn {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255, 251, 245, 0.4);
-      padding: 0;
-      cursor: pointer;
-    }
-
-    .zoom-dot-btn.active {
-      background: var(--lace-cream);
-      transform: scale(1.2);
-    }
-
-    .create-item-layout {
-      display: grid;
-      grid-template-columns: 120px 1fr;
-      gap: 12px;
-      align-items: start;
-    }
-
-    .preview-slots {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .img-slot-box {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      border-radius: 12px;
-      border: 1.5px dashed var(--coffee-light);
-      background: #F5ECE2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      color: var(--text-muted);
-      position: relative;
-      overflow: hidden;
-      text-align: center;
-      padding: 4px;
-    }
-
-    .img-slot-box.has-img {
-      border-style: solid;
-      cursor: pointer;
-    }
-
-    .img-slot-box img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .crop-hint-badge {
-      position: absolute;
-      bottom: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(59, 40, 30, 0.72);
-      color: #FFFBF5;
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 99px;
-      white-space: nowrap;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    .remove-slot-img {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: rgba(59, 40, 30, 0.75);
-      color: #FFF;
-      border: none;
-      font-size: 11px;
-      cursor: pointer;
-      z-index: 3;
-    }
-
-    /* ================= 圖片裁切彈窗樣式 ================= */
-    #modal-crop-img {
-      z-index: 100;
-    }
-
-    .crop-stage-wrap {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #2B1E17;
-      border-radius: 14px;
-      padding: 12px;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    .crop-stage {
-      position: relative;
-      display: inline-block;
-      line-height: 0;
-      user-select: none;
-      touch-action: none;
-    }
-
-    .crop-stage img {
-      max-width: 100%;
-      max-height: 54dvh;
-      display: block;
-      pointer-events: none;
-    }
-
-    .crop-box {
-      position: absolute;
-      border: 2px solid #FFFBF5;
-      box-shadow: 0 0 0 9999px rgba(24, 16, 12, 0.62);
-      cursor: move;
-      touch-action: none;
-    }
-
-    .crop-box::before,
-    .crop-box::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-    .crop-box::before {
-      border-top: 1px dashed rgba(255, 251, 245, 0.45);
-      border-bottom: 1px dashed rgba(255, 251, 245, 0.45);
-      top: 33.33%;
-      bottom: 33.33%;
-    }
-    .crop-box::after {
-      border-left: 1px dashed rgba(255, 251, 245, 0.45);
-      border-right: 1px dashed rgba(255, 251, 245, 0.45);
-      left: 33.33%;
-      right: 33.33%;
-    }
-
-    .crop-handle {
-      position: absolute;
-      width: 22px;
-      height: 22px;
-      background: var(--lace-cream);
-      border: 2.5px solid var(--coffee-dark);
-      border-radius: 50%;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-      z-index: 4;
-      touch-action: none;
-    }
-    .crop-handle.nw { top: -11px; left: -11px; cursor: nwse-resize; }
-    .crop-handle.ne { top: -11px; right: -11px; cursor: nesw-resize; }
-    .crop-handle.sw { bottom: -11px; left: -11px; cursor: nesw-resize; }
-    .crop-handle.se { bottom: -11px; right: -11px; cursor: nwse-resize; }
-
-    .upload-btn-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .soft-btn {
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1px solid var(--coffee-main);
-      background: var(--coffee-soft);
-      color: var(--coffee-dark);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      text-align: center;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-
-    .soft-btn:active {
-      background: var(--coffee-light);
-    }
-
-    .form-section-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--coffee-main);
-      margin: 10px 0 6px;
-      display: block;
-    }
-
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .select-chip {
-      padding: 5px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      border: 1px solid #D9C4B0;
-      background: #FFF;
-      color: var(--text-dark);
-      cursor: pointer;
-    }
-
-    .select-chip.active {
-      background: var(--coffee-main);
-      color: var(--lace-cream);
-      border-color: var(--coffee-dark);
-      font-weight: 500;
-    }
-
-    .color-grid-picker {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .color-choice-btn {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 8px;
-      border-radius: 99px;
-      border: 1px solid #D9C4B0;
-      background: #FFF;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .color-choice-btn.active {
-      border: 2px solid var(--coffee-dark);
-      background: var(--coffee-soft);
-      font-weight: 600;
-    }
-
-    .mini-dot {
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.2);
-    }
-
-    .text-input {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1.5px solid #D5BFA9;
-      background: #FFF;
-      font-size: 13px;
-      color: var(--text-dark);
-      outline: none;
-    }
-
-    .text-input:focus {
-      border-color: var(--coffee-main);
-    }
-
-    .live-tags-preview {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 6px;
-    }
-
-    .live-tag-chip {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--coffee-soft);
-      color: var(--coffee-dark);
-      border: 1px solid #DFCBB7;
-    }
-
-    .submit-full-btn {
-      width: 100%;
-      margin-top: 14px;
-      padding: 11px;
-      border-radius: 12px;
-      border: none;
-      background: var(--coffee-dark);
-      color: var(--lace-cream);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .palette-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-top: 6px;
-    }
-
-    .bg-swatch-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 2px solid #D5BFA9;
-      cursor: pointer;
-    }
-
-    .bg-swatch-btn.active {
-      border: 3px solid var(--coffee-dark);
-      transform: scale(1.1);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 54px 20px;
-      color: var(--text-muted);
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    #toast {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(59, 40, 30, 0.92);
-      color: var(--lace-cream);
-      padding: 8px 16px;
-      border-radius: 99px;
-      font-size: 12px;
-      z-index: 120;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    #toast.show {
-      opacity: 1;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes slideDown {
-      from { transform: translateY(-100%); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    @keyframes popUp {
-      from { transform: scale(0.94); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>庫存管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- 引入匯出 Excel 與 PDF 所需的 Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        khaki: {
+                            50: '#FAF8F5',
+                            100: '#F4EFEA',
+                            200: '#E6E1DA',
+                            300: '#D5C9BD',
+                            400: '#B8977E',
+                            500: '#A68065',
+                            600: '#8C674E',
+                            700: '#6E4E3A',
+                            800: '#523A2B',
+                            900: '#3A291E',
+                        },
+                        warm: {
+                            bg: '#FAF8F5',
+                            card: '#FFFFFF',
+                            text: '#3A322C',
+                            muted: '#8C827A',
+                            border: '#E8E3DD',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #3A322C;
+            font-family: 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .round-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        .round-checkbox:checked {
+            background-color: #FFFFFF;
+            border-color: #FFFFFF;
+        }
+        .round-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(45deg);
+            width: 5px;
+            height: 10px;
+            border-bottom: 2px solid #A68065;
+            border-right: 2px solid #A68065;
+            margin-top: -1px;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] { -moz-appearance: textfield; }
+        .folder-card-bg {
+            background: linear-gradient(135deg, #B8977E 0%, #8C674E 100%);
+        }
+    </style>
 </head>
-<body>
-  <div id="app">
-    <div id="toast"></div>
+<body class="min-h-screen flex flex-col antialiased pb-24">
 
-    <!-- ================= 1. 首頁視圖 ================= -->
-    <section id="home-view">
-      <button class="top-right-fav-btn" id="btn-open-collections" title="我的搭配">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-        </svg>
-      </button>
-      <div class="home-title-wrap">
-        <h1 class="home-script-title">My Wardrobe</h1>
-        <div class="home-sub-hint">我的專屬衣櫃</div>
-      </div>
-    </section>
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ================= 2. 衣櫃分類抽屜視圖 ================= -->
-    <section id="wardrobe-view" class="hidden">
-      <header class="drawer-header">
-        <div class="drawer-top-row">
-          <button class="icon-circle-btn" id="btn-wardrobe-back" title="返回">←</button>
-          <div class="drawer-cat-tabs" id="drawer-cat-tabs"></div>
-          <div style="width:36px;"></div>
-        </div>
-        <div class="filter-row" id="drawer-subcat-row"></div>
-        <div class="color-filter-row" id="drawer-color-row"></div>
-        <div class="drawer-handle"></div>
-      </header>
+    <header class="bg-white border-b border-warm-border sticky top-0 z-30 shadow-xs">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-khaki-400 to-khaki-600 flex items-center justify-center text-white shadow-sm">
+                        <i class="fa-solid fa-boxes-stacked text-sm"></i>
+                    </div>
+                    <h1 class="font-bold text-warm-text text-base tracking-tight">庫存總覽</h1>
+                </div>
 
-      <div id="wardrobe-picker-banner" class="selection-banner hidden">
-        <span id="picker-banner-text">已選取 0 項</span>
-        <button class="pill-action-btn primary" id="btn-confirm-picker">完成選取</button>
-      </div>
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2">
+                    <button onclick="openExportModal()" title="匯出表格" class="w-8 h-8 rounded-xl border border-warm-border bg-white hover:bg-khaki-50 text-khaki-700 flex items-center justify-center transition-all shadow-sm">
+                        <i class="fa-solid fa-download"></i>
+                    </button>
 
-      <div id="wardrobe-grid" class="grid-3-col"></div>
-      <div id="wardrobe-empty" class="empty-state hidden">
-        這個分類目前還沒有衣服喔～<br>點擊左下角「＋」加入第一件單品吧！
-      </div>
-
-      <div class="floating-bottom-controls" id="wardrobe-floating-controls">
-        <div class="floating-left-stack">
-          <button class="float-round-btn" id="btn-wardrobe-quick-add" title="新增此分類服裝">＋</button>
-          <div class="edit-action-row">
-            <button class="float-round-btn" id="btn-wardrobe-edit" title="編輯">✎</button>
-            <div class="edit-popup-actions hidden" id="wardrobe-edit-actions">
-              <span class="selected-count-badge" id="wardrobe-selected-count">已選 0 項</span>
-              <button class="pill-action-btn danger" id="btn-wardrobe-delete">刪除</button>
-              <button class="pill-action-btn primary" id="btn-wardrobe-edit-item">編輯檔案</button>
+                    <button onclick="openFolderModal()" title="新增資料夾" class="w-8 h-8 rounded-xl border border-warm-border bg-khaki-50 hover:bg-khaki-100 text-khaki-700 flex items-center justify-center transition-all shadow-sm">
+                        <i class="fa-solid fa-folder-plus"></i>
+                    </button>
+                    <button onclick="openItemModal()" class="px-3 py-1.5 h-8 rounded-xl bg-khaki-600 hover:bg-khaki-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>新增商品</span>
+                    </button>
+                </div>
             </div>
-          </div>
-        </div>
-        <div class="floating-right-stack">
-          <button class="float-round-btn" id="btn-wardrobe-top" title="一鍵置頂">↑</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 3. 我的搭配總覽頁 ================= -->
-    <section id="collections-view" class="hidden">
-      <header class="subpage-header">
-        <button class="icon-circle-btn dark" id="btn-col-back" title="返回首頁">←</button>
-        <div class="subpage-title-group">
-          <h2 class="subpage-title">我的搭配</h2>
-          <div class="subpage-subtitle" id="current-supercat-label">日常搭配</div>
-        </div>
-        <button class="icon-circle-btn dark" id="btn-open-supercat-menu" title="大類目錄">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="4" y1="6" x2="20" y2="6"/>
-            <line x1="4" y1="12" x2="20" y2="12"/>
-            <line x1="4" y1="18" x2="20" y2="18"/>
-          </svg>
-        </button>
-      </header>
-
-      <div id="supercat-popover" class="category-popover hidden">
-        <div class="category-popover-header">搭配大類目錄</div>
-        <div class="category-popover-list" id="supercat-popover-list"></div>
-        <div class="category-popover-add" id="btn-popover-add-supercat">＋ 新增搭配大類</div>
-      </div>
-
-      <div id="folders-grid" class="grid-3-col"></div>
-      <div id="folders-empty" class="empty-state hidden">
-        這個大類裡還沒有搭配資料夾<br>點擊左下角「＋」建立第一個搭配吧！
-      </div>
-
-      <div class="floating-bottom-controls">
-        <div class="floating-left-stack">
-          <button class="float-round-btn" id="btn-col-create" title="建立搭配資料夾">＋</button>
-          <div class="edit-action-row">
-            <button class="float-round-btn" id="btn-col-edit" title="編輯資料夾">✎</button>
-            <div class="edit-popup-actions hidden" id="col-edit-actions">
-              <button class="pill-action-btn danger" id="btn-col-delete">刪除</button>
-              <button class="pill-action-btn primary" id="btn-col-move">移動資料夾</button>
-            </div>
-          </div>
-        </div>
-        <div class="floating-right-stack">
-          <button class="float-round-btn" id="btn-col-top" title="一鍵置頂">↑</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 4. 我的搭配資料夾內頁 ================= -->
-    <section id="folder-detail-view" class="hidden">
-      <header class="subpage-header">
-        <button class="icon-circle-btn dark" id="btn-folder-back" title="返回搭配列表">←</button>
-        <div class="subpage-title-group">
-          <h2 class="subpage-title" id="folder-detail-title">Look 1</h2>
-          <div class="subpage-subtitle" id="folder-detail-count">0 件單品</div>
-        </div>
-        <div style="width:36px;"></div>
-      </header>
-
-      <div id="folder-items-grid" class="grid-3-col"></div>
-      <div id="folder-items-empty" class="empty-state hidden">
-        資料夾還是空的喔～<br>點擊右下角「＋」從衣櫃挑選服裝加入！
-      </div>
-
-      <div class="floating-bottom-controls">
-        <div class="floating-left-stack">
-          <div class="edit-action-row">
-            <button class="float-round-btn" id="btn-folder-edit" title="編輯">✎</button>
-            <div class="edit-popup-actions hidden" id="folder-edit-actions">
-              <button class="pill-action-btn danger" id="btn-folder-remove-items">從資料夾移除</button>
-            </div>
-          </div>
-        </div>
-        <div class="floating-right-stack">
-          <button class="float-round-btn" id="btn-folder-add-items" title="加入服裝">＋</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 仿蕾絲花邊底部導覽區 ================= -->
-    <div id="bottom-nav-wrapper">
-      <svg class="lace-border-top" viewBox="0 0 480 26" preserveAspectRatio="none">
-        <defs>
-          <pattern id="laceScallop" x="0" y="0" width="24" height="26" patternUnits="userSpaceOnUse">
-            <path d="M0,26 L0,14 C3,14 4,8 8,8 C10,8 11,11 12,11 C13,11 14,8 16,8 C20,8 21,14 24,14 L24,26 Z" fill="#6B4A37" />
-            <path d="M1.5,25 L1.5,14.5 C4,14.5 5,9.5 8,9.5 C10,9.5 11,12.2 12,12.2 C13,12.2 14,9.5 16,9.5 C19,9.5 20,14.5 22.5,14.5" fill="none" stroke="#FFFBF5" stroke-width="1" stroke-dasharray="1.8,1.8" opacity="0.8" />
-            <circle cx="8" cy="13.5" r="1.3" fill="#FAF5EE" opacity="0.88" />
-            <circle cx="16" cy="13.5" r="1.3" fill="#FAF5EE" opacity="0.88" />
-            <circle cx="12" cy="16.5" r="1.1" fill="#FAF5EE" opacity="0.72" />
-          </pattern>
-        </defs>
-        <rect x="0" y="0" width="480" height="26" fill="url(#laceScallop)" />
-      </svg>
-
-      <nav class="bottom-nav-bar">
-        <button class="nav-cat-btn" data-cat="外套">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 4l4 4 4-4 4 3-2 6v7H6v-7l-2-6 4-3z"/>
-            <line x1="12" y1="8" x2="12" y2="20"/>
-          </svg>
-          <span class="nav-cat-label">外套</span>
-        </button>
-
-        <button class="nav-cat-btn" data-cat="上衣">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6.5 4h11l3 4-3 2.5-1.5-1V20h-8V9.5l-1.5 1L3.5 8l3-4z"/>
-            <path d="M9.5 4a2.5 2.5 0 0 0 5 0"/>
-          </svg>
-          <span class="nav-cat-label">上衣</span>
-        </button>
-
-        <button class="nav-cat-btn" data-cat="下裝">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 4h12l1.5 16H14l-2-10-2 10H4.5L6 4z"/>
-            <line x1="6" y1="8" x2="18" y2="8"/>
-          </svg>
-          <span class="nav-cat-label">下裝</span>
-        </button>
-
-        <div class="nav-add-wrap">
-          <button class="nav-add-btn" id="btn-open-create-item" title="新增服裝">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="1.8" stroke-linecap="round">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-          </button>
-        </div>
-
-        <button class="nav-cat-btn" data-cat="洋裝">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9.5 3h5l1 5 4.5 12H3.5L8 8l1.5-5z"/>
-            <line x1="8" y1="8" x2="16" y2="8"/>
-          </svg>
-          <span class="nav-cat-label">洋裝</span>
-        </button>
-
-        <button class="nav-cat-btn" data-cat="鞋襪">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 15v3h16v-2c0-2-3-2.5-5-4l-3-5-3 2-1.5 4L4 15z"/>
-          </svg>
-          <span class="nav-cat-label">鞋襪</span>
-        </button>
-
-        <button class="nav-cat-btn" data-cat="配件">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="5" y="9" width="14" height="11" rx="2.5"/>
-            <path d="M9 9V6.5a3 3 0 0 1 6 0V9"/>
-          </svg>
-          <span class="nav-cat-label">配件</span>
-        </button>
-      </nav>
-    </div>
-
-    <!-- ================= 彈窗 Z：點擊圖片放大檢視（右上角編輯圓圈） ================= -->
-    <div id="modal-zoom-img" class="modal-backdrop hidden">
-      <div class="zoom-modal-box">
-        <div class="zoom-photo-frame">
-          <img id="zoom-target-img" src="" alt="放大服裝照片" />
-          <div class="zoom-top-actions">
-            <button type="button" class="zoom-circle-btn" id="btn-zoom-edit" title="編輯內容">✎</button>
-            <button type="button" class="zoom-circle-btn" id="btn-zoom-close" title="關閉">✕</button>
-          </div>
-        </div>
-        <div class="zoom-dots-row" id="zoom-dots-row"></div>
-      </div>
-    </div>
-
-    <!-- ================= 彈窗 A：新增／編輯服裝 ================= -->
-    <div id="modal-create-item" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3 class="modal-title" id="create-item-modal-title">新增服裝至衣櫃</h3>
-          <button class="modal-close-btn" data-close="modal-create-item">✕</button>
-        </div>
-
-        <div class="create-item-layout">
-          <div class="preview-slots">
-            <div class="img-slot-box" id="slot-preview-0">
-              <span>第 1 張</span>
-            </div>
-            <div class="img-slot-box" id="slot-preview-1">
-              <span>第 2 張</span>
-            </div>
-          </div>
-
-          <div>
-            <div class="upload-btn-pair">
-              <button type="button" class="soft-btn" id="btn-pick-album">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="5" width="18" height="14" rx="2"/>
-                  <circle cx="8.5" cy="10.5" r="1.5"/>
-                  <path d="M21 15l-5-5L5 19"/>
-                </svg>
-                <span>相簿添加</span>
-              </button>
-              <button type="button" class="soft-btn" id="btn-paste-img">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="8" y="4" width="12" height="16" rx="2"/>
-                  <path d="M16 4V2H6a2 2 0 0 0-2 2v12h2"/>
-                </svg>
-                <span>貼上圖片</span>
-              </button>
-            </div>
-            <input type="file" id="file-input-album" accept="image/*" multiple class="hidden" />
-
-            <span class="form-section-label">1. 選擇分類</span>
-            <div class="chip-wrap" id="form-cat-chips"></div>
-
-            <div id="form-subcat-section" class="hidden">
-              <span class="form-section-label">2. 選擇款式</span>
-              <div class="chip-wrap" id="form-subcat-chips"></div>
+            
+            <!-- 全區搜尋 -->
+            <div class="relative w-full">
+                <i class="fa-solid fa-globe absolute left-3 top-1/2 -translate-y-1/2 text-warm-muted text-xs"></i>
+                <input type="text" id="global-search-input" oninput="handleGlobalSearch()" placeholder="搜尋全區商品名稱..." class="w-full pl-8 pr-3 py-1.5 border border-warm-border rounded-xl text-xs focus:outline-none focus:border-khaki-500 bg-khaki-50/50 shadow-inner">
             </div>
 
-            <span class="form-section-label">3. 選擇顏色</span>
-            <div class="color-grid-picker" id="form-color-chips"></div>
-
-            <span class="form-section-label">4. 細節標籤</span>
-            <input type="text" id="form-tags-input" class="text-input" placeholder="例如：透膚 磨毛" />
-            <div id="live-tags-preview" class="live-tags-preview"></div>
-          </div>
-        </div>
-
-        <button type="button" class="submit-full-btn" id="btn-save-item">加入衣櫃</button>
-      </div>
-    </div>
-
-    <!-- ================= 彈窗 A-2：圖片自由裁切（固定 3:4 長寬比） ================= -->
-    <div id="modal-crop-img" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3 class="modal-title">裁切服裝圖片</h3>
-          <button class="modal-close-btn" data-close="modal-crop-img">✕</button>
-        </div>
-
-        <div class="crop-stage-wrap">
-          <div class="crop-stage" id="crop-stage">
-            <img id="crop-target-img" src="" alt="裁切預覽" />
-            <div class="crop-box" id="crop-box">
-              <div class="crop-handle nw" data-handle="nw"></div>
-              <div class="crop-handle ne" data-handle="ne"></div>
-              <div class="crop-handle sw" data-handle="sw"></div>
-              <div class="crop-handle se" data-handle="se"></div>
+            <div id="breadcrumbs" class="flex items-center gap-1.5 text-xs text-warm-muted overflow-x-auto no-scrollbar pb-1 whitespace-nowrap">
+                <!-- 動態注入麵包屑 -->
             </div>
-          </div>
         </div>
+    </header>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
-          <button type="button" class="soft-btn" id="btn-crop-reset" style="padding:10px;">重設範圍</button>
-          <button type="button" class="submit-full-btn" id="btn-crop-confirm" style="margin-top:0;">套用裁切</button>
+    <main class="max-w-4xl w-full mx-auto px-3 sm:px-4 pt-4 space-y-5">
+        
+        <section id="folder-section" class="hidden">
+            <h2 class="text-xs font-bold text-khaki-700 mb-2.5 flex items-center gap-1.5">
+                <i class="fa-regular fa-folder-open"></i> 子資料夾
+            </h2>
+            <div id="folder-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3">
+                <!-- 動態注入資料夾卡片 -->
+            </div>
+        </section>
+
+        <section id="item-section">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
+                <h2 class="text-xs font-bold text-khaki-700 flex items-center gap-1.5">
+                    <i class="fa-solid fa-list"></i> <span id="item-section-title">內容商品</span>
+                    <span class="text-[11px] font-normal text-warm-muted ml-1">
+                        (共 <span id="item-count" class="text-khaki-700 font-bold">0</span> 項)
+                    </span>
+                </h2>
+                
+                <!-- 當前資料夾搜尋 -->
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-warm-muted text-xs"></i>
+                    <input type="text" id="search-input" oninput="handleLocalSearch()" placeholder="搜尋此區商品..." class="w-full pl-8 pr-3 py-1.5 border border-warm-border rounded-xl text-xs focus:outline-none focus:border-khaki-500 bg-white shadow-xs">
+                </div>
+            </div>
+
+            <!-- 庫存表格 (手機版可完整容納不需滑動) -->
+            <div class="bg-white rounded-2xl border border-warm-border shadow-2xs overflow-hidden">
+                <table class="w-full text-left table-fixed border-collapse">
+                    <colgroup>
+                        <col class="w-[26px] sm:w-[36px]">
+                        <col class="w-[42px] sm:w-[54px]">
+                        <col class="w-auto">
+                        <col class="w-[54px] sm:w-[75px]">
+                        <col class="w-[78px] sm:w-[110px]">
+                        <col class="w-[30px] sm:w-[40px]">
+                    </colgroup>
+                    <thead>
+                        <tr class="bg-khaki-50 border-b border-warm-border text-[10px] sm:text-[11px] font-bold text-khaki-700 select-none">
+                            <th class="p-1 sm:p-2 text-center">
+                                <input type="checkbox" id="select-all-items" onchange="toggleSelectAllItems()" class="w-3.5 h-3.5 text-khaki-600 rounded border-warm-border focus:ring-khaki-400 cursor-pointer accent-khaki-600">
+                            </th>
+                            <th class="py-2 px-0.5 sm:px-1">圖片</th>
+                            
+                            <!-- 可點擊排序：名稱 / 備註 -->
+                            <th class="py-2 px-1 cursor-pointer hover:bg-khaki-100/70 transition-colors" onclick="toggleSort('name')" title="按名稱一鍵排序">
+                                <div class="flex items-center gap-0.5">
+                                    <span class="truncate">名稱/備註</span>
+                                    <span id="sort-icon-name" class="inline-flex items-center text-warm-muted">
+                                        <i class="fa-solid fa-sort text-[9px]"></i>
+                                    </span>
+                                </div>
+                            </th>
+
+                            <!-- 可點擊排序：價格 -->
+                            <th class="py-2 px-0.5 text-center cursor-pointer hover:bg-khaki-100/70 transition-colors" onclick="toggleSort('price')" title="按價格一鍵排序">
+                                <div class="flex items-center justify-center gap-0.5">
+                                    <span>價格</span>
+                                    <span id="sort-icon-price" class="inline-flex items-center text-warm-muted">
+                                        <i class="fa-solid fa-sort text-[9px]"></i>
+                                    </span>
+                                </div>
+                            </th>
+
+                            <!-- 可點擊排序：庫存數量 -->
+                            <th class="py-2 px-0.5 text-center cursor-pointer hover:bg-khaki-100/70 transition-colors" onclick="toggleSort('quantity')" title="按數量一鍵排序">
+                                <div class="flex items-center justify-center gap-0.5">
+                                    <span>庫存</span>
+                                    <span id="sort-icon-quantity" class="inline-flex items-center text-warm-muted">
+                                        <i class="fa-solid fa-sort text-[9px]"></i>
+                                    </span>
+                                </div>
+                            </th>
+                            
+                            <th class="py-2 pr-1 text-center">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-table-body" class="divide-y divide-warm-border text-xs">
+                        <!-- 動態注入表格列 -->
+                    </tbody>
+                </table>
+
+                <div id="empty-state" class="hidden flex flex-col items-center justify-center py-10 px-4 text-center">
+                    <div class="w-14 h-14 bg-khaki-50 text-khaki-300 rounded-full flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <p class="text-warm-muted text-xs">此資料夾為空或無符合搜尋的商品</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部批次操作列 -->
+    <div id="batch-action-bar" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[94%] max-w-md bg-warm-text text-white px-3.5 py-3 rounded-2xl shadow-xl flex items-center justify-between z-40 transition-all duration-300 translate-y-24 opacity-0">
+        <div class="flex items-center gap-2 shrink-0">
+            <div class="w-5 h-5 rounded-full bg-white flex items-center justify-center">
+                <i class="fa-solid fa-check text-warm-text text-[10px]"></i>
+            </div>
+            <div class="text-xs sm:text-sm font-bold tracking-wide">
+                已選擇 <span id="batch-count" class="text-khaki-300">0</span> 個
+            </div>
         </div>
-      </div>
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <button id="batch-link-btn" onclick="openBatchLinkModal()" class="hidden text-xs font-bold text-khaki-300 hover:text-white transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-link"></i> 連結
+            </button>
+            <button id="batch-copy-btn" onclick="handleBatchCopy()" class="hidden text-xs font-bold text-khaki-300 hover:text-white transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-copy"></i> 複製
+            </button>
+            <button id="batch-edit-btn" onclick="handleBatchEdit()" class="hidden text-xs font-bold text-khaki-300 hover:text-white transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-pen-to-square"></i> 編輯
+            </button>
+            <button onclick="openBatchMoveModal()" class="text-xs font-bold hover:text-khaki-300 transition-colors">
+                移動
+            </button>
+            <button onclick="confirmBatchDelete()" class="text-xs font-bold text-rose-400 hover:text-rose-300 transition-colors">
+                刪除
+            </button>
+            <div class="w-px h-3 bg-white/30"></div>
+            <button onclick="clearSelection()" class="text-xs text-white/70 hover:text-white transition-colors">
+                取消
+            </button>
+        </div>
     </div>
 
-    <!-- ================= 彈窗 B：愛心加入／建立我的搭配 ================= -->
-    <div id="modal-heart-action" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3 class="modal-title">加入／建立我的搭配</h3>
-          <button class="modal-close-btn" data-close="modal-heart-action">✕</button>
+    <!-- 建立 / 編輯資料夾 Modal -->
+    <div id="folder-modal" class="fixed inset-0 bg-warm-text/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden p-5 transform scale-95 opacity-0 transition-all duration-200" id="folder-modal-content">
+            <h3 id="folder-modal-title" class="font-bold text-warm-text text-sm mb-3">新增資料夾</h3>
+            <form onsubmit="handleFolderSubmit(event)">
+                <input type="hidden" id="folder-id-input">
+                <div class="mb-3">
+                    <label class="block font-bold text-warm-text mb-1 text-xs">資料夾名稱 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="folder-name-input" required placeholder="資料夾名稱..." class="w-full px-3 py-2 border border-warm-border rounded-xl text-xs focus:outline-none focus:border-khaki-500 bg-khaki-50">
+                </div>
+                <div class="mb-4">
+                    <label class="block font-bold text-warm-text mb-1 text-xs">資料夾顏色</label>
+                    <div class="flex items-center gap-2 bg-khaki-50 p-2 border border-warm-border rounded-xl">
+                        <input type="color" id="folder-color-input" value="#B8977E" class="w-7 h-7 rounded-lg cursor-pointer border-0 p-0 block bg-transparent">
+                        <input type="text" id="folder-color-hex" value="#B8977E" class="w-full px-2 py-1 text-xs bg-white border border-warm-border rounded-lg font-mono uppercase focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeFolderModal()" class="px-4 py-2 text-xs font-semibold text-warm-muted">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-khaki-600 hover:bg-khaki-700 text-white rounded-xl text-xs font-bold transition-colors">儲存</button>
+                </div>
+            </form>
         </div>
-
-        <span class="form-section-label">【加入】現有的搭配資料夾</span>
-        <div id="heart-existing-folders" class="chip-wrap" style="margin-bottom:14px;"></div>
-
-        <hr style="border:none; border-top:1px dashed var(--coffee-light); margin:12px 0;" />
-
-        <span class="form-section-label">【建立】新的搭配資料夾</span>
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">選擇或建立大類（如：秋季）</div>
-        <div class="chip-wrap" id="heart-supercat-chips"></div>
-
-        <div id="heart-new-supercat-box" class="hidden" style="background:#F7EFE5; padding:10px; border-radius:12px; margin-top:8px;">
-          <input type="text" id="heart-new-supercat-name" class="text-input" placeholder="輸入新大類名稱（例：秋季）" />
-          <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">選擇該大類頁面底色</div>
-          <div class="palette-row" id="heart-supercat-palette"></div>
-          <div style="margin-top:8px; display:flex; align-items:center; gap:8px; font-size:12px;">
-            <span>自訂調色：</span>
-            <input type="color" id="heart-new-supercat-custom-color" value="#FAF5EE" />
-          </div>
-          <button type="button" class="soft-btn" id="btn-heart-create-supercat" style="margin-top:8px; width:100%;">確認建立此大類</button>
-        </div>
-
-        <div style="font-size:12px; color:var(--text-muted); margin:10px 0 6px;">輸入新搭配資料夾名稱</div>
-        <input type="text" id="heart-new-folder-name" class="text-input" placeholder="例如：Look 1 咖啡色系約會" />
-        <button type="button" class="submit-full-btn" id="btn-heart-create-folder">建立資料夾並加入此服裝</button>
-      </div>
     </div>
 
-    <!-- ================= 彈窗 C：創建搭配大類 ================= -->
-    <div id="modal-create-supercat" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3 class="modal-title">建立搭配大類</h3>
-          <button class="modal-close-btn" data-close="modal-create-supercat">✕</button>
+    <!-- 匯出檔案 Modal -->
+    <div id="export-modal" class="fixed inset-0 bg-warm-text/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden p-5 transform scale-95 opacity-0 transition-all duration-200" id="export-modal-content">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-warm-text text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-export text-khaki-500"></i> 匯出檔案
+                </h3>
+                <button onclick="closeExportModal()" class="text-warm-muted hover:text-warm-text">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="mb-5">
+                <label class="block font-bold text-warm-text mb-2 text-xs">選擇範圍</label>
+                <div class="flex flex-col gap-2.5">
+                    <label class="flex items-center gap-2 text-xs cursor-pointer">
+                        <input type="radio" name="export-scope" value="current" checked class="accent-khaki-600 w-4 h-4 cursor-pointer">
+                        <span>當前資料夾</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs cursor-pointer">
+                        <input type="radio" name="export-scope" value="all" class="accent-khaki-600 w-4 h-4 cursor-pointer">
+                        <span>全部庫存 (包含子資料夾)</span>
+                    </label>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+                <button onclick="exportData('excel')" class="px-3 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-file-excel"></i> Excel
+                </button>
+                <button onclick="exportData('pdf')" class="px-3 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-file-pdf"></i> PDF
+                </button>
+            </div>
         </div>
-        <span class="form-section-label">大類名稱</span>
-        <input type="text" id="input-supercat-name" class="text-input" placeholder="例如：秋季、上班穿搭、旅行" />
-
-        <span class="form-section-label">頁面底色設定</span>
-        <div class="palette-row" id="supercat-color-palette"></div>
-        <div style="margin-top:8px; display:flex; align-items:center; gap:8px; font-size:12px;">
-          <span>自訂調色：</span>
-          <input type="color" id="input-supercat-custom-color" value="#FAF5EE" />
-        </div>
-
-        <button type="button" class="submit-full-btn" id="btn-save-supercat">建立大類</button>
-      </div>
     </div>
 
-    <!-- ================= 彈窗 D：新建搭配資料夾 ================= -->
-    <div id="modal-create-folder" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3 class="modal-title">建立搭配資料夾</h3>
-          <button class="modal-close-btn" data-close="modal-create-folder">✕</button>
+    <!-- 商品 Modal -->
+    <div id="item-modal" class="fixed inset-0 bg-warm-text/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh] transform scale-95 opacity-0 transition-all duration-200" id="item-modal-content">
+            <div class="p-4 border-b border-warm-border flex items-center justify-between bg-khaki-50/50">
+                <h3 id="item-modal-title" class="font-bold text-warm-text text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-box text-khaki-500"></i> 新增商品
+                </h3>
+                <button onclick="closeItemModal()" class="text-warm-muted hover:text-warm-text">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="item-form" onsubmit="handleItemSubmit(event)" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
+                <input type="hidden" id="item-id">
+                <div>
+                    <label class="block font-bold text-warm-text mb-1.5">商品照片</label>
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div id="image-preview-box" class="w-16 h-16 rounded-xl border border-dashed border-warm-border bg-khaki-50 flex flex-col items-center justify-center overflow-hidden flex-shrink-0 relative">
+                            <i class="fa-regular fa-image text-xl text-khaki-300"></i>
+                            <img id="image-preview" src="" class="absolute inset-0 w-full h-full object-cover hidden">
+                        </div>
+                        <div class="flex-1 space-y-1.5">
+                            <div class="flex flex-wrap gap-2">
+                                <label class="cursor-pointer bg-khaki-100 hover:bg-khaki-200 text-khaki-800 px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 font-semibold transition-colors text-xs shadow-sm">
+                                    <i class="fa-solid fa-upload"></i> 選擇圖片
+                                    <input type="file" id="item-image-input" accept="image/*" onchange="handleImageSelect(event)" class="hidden">
+                                </label>
+                                <button type="button" onclick="handlePasteButton()" class="bg-khaki-100 hover:bg-khaki-200 text-khaki-800 px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 font-semibold transition-colors text-xs shadow-sm">
+                                    <i class="fa-solid fa-paste"></i> 貼上圖片
+                                </button>
+                            </div>
+                            <div class="text-[10px] text-warm-muted">💡 提示：也可以直接按 Ctrl+V 貼上剪貼簿圖片</div>
+                            <button type="button" id="remove-image-btn" onclick="removeImage()" class="hidden text-[11px] text-rose-500 hover:underline block pt-1">移除照片</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block font-bold text-warm-text mb-1">商品名稱 <span class="text-rose-500">*</span></label>
+                        <input type="text" id="item-name" required class="w-full px-3 py-2 border border-warm-border rounded-xl text-xs focus:outline-none focus:border-khaki-500 bg-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-warm-text mb-1">備註 / 規格 (可選)</label>
+                        <input type="text" id="item-note" class="w-full px-3 py-2 border border-warm-border rounded-xl text-xs focus:outline-none focus:border-khaki-500 bg-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-warm-text mb-1">價格 ($)</label>
+                        <input type="number" id="item-price" min="0" value="0" step="any" class="w-full px-3 py-2 border border-warm-border rounded-xl text-xs focus:outline-none focus:border-khaki-500 bg-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-warm-text mb-1">數量 <span class="text-rose-500">*</span></label>
+                        <input type="number" id="item-quantity" min="0" value="1" required class="w-full px-3 py-2 border border-warm-border rounded-xl text-xs focus:outline-none focus:border-khaki-500 bg-white">
+                    </div>
+                </div>
+                <div class="p-3 bg-khaki-50 rounded-xl border border-warm-border space-y-3">
+                    <div class="font-bold text-khaki-800 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-palette"></i> 視覺客製化
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-warm-muted mb-1">字體粗細</label>
+                            <select id="item-font-weight" class="w-full px-2 py-1.5 bg-white border border-warm-border rounded-lg text-xs">
+                                <option value="400">標準</option>
+                                <option value="700">粗體</option>
+                                <option value="900">特粗</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-warm-muted mb-1">文字顏色</label>
+                            <div class="flex items-center gap-1">
+                                <input type="color" id="item-text-color" value="#3A322C" class="w-6 h-6 rounded cursor-pointer p-0 block">
+                                <input type="text" id="item-text-color-hex" value="#3A322C" oninput="document.getElementById('item-text-color').value=this.value" class="w-full px-1 py-1 text-[10px] bg-white border border-warm-border rounded">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-warm-muted mb-1">格子底色</label>
+                            <div class="flex items-center gap-1">
+                                <input type="color" id="item-bg-color" value="#FFFFFF" class="w-6 h-6 rounded cursor-pointer p-0 block">
+                                <input type="text" id="item-bg-color-hex" value="#FFFFFF" oninput="document.getElementById('item-bg-color').value=this.value" class="w-full px-1 py-1 text-[10px] bg-white border border-warm-border rounded">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeItemModal()" class="px-4 py-2 text-xs font-semibold text-warm-muted">取消</button>
+                    <button type="submit" class="px-5 py-2 bg-khaki-600 hover:bg-khaki-700 text-white rounded-xl text-xs font-bold shadow-sm">儲存</button>
+                </div>
+            </form>
         </div>
-        <span class="form-section-label">資料夾名稱</span>
-        <input type="text" id="input-folder-name" class="text-input" placeholder="例如：Look 1" />
-
-        <span class="form-section-label">挑選服裝</span>
-        <button type="button" class="soft-btn" id="btn-folder-pick-from-wardrobe" style="width:100%; padding:10px;">
-          <span>前往衣櫃區選取服裝（已選 <span id="draft-folder-picked-count">0</span> 件）</span>
-        </button>
-
-        <button type="button" class="submit-full-btn" id="btn-save-folder">完成建立</button>
-      </div>
     </div>
 
-    <!-- ================= 彈窗 E：移動資料夾選擇器 ================= -->
-    <div id="modal-choice" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3 class="modal-title" id="choice-modal-title">移動至哪個大類？</h3>
-          <button class="modal-close-btn" data-close="modal-choice">✕</button>
+    <!-- 連結至資料夾 Modal -->
+    <div id="link-modal" class="fixed inset-0 bg-warm-text/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden p-5 transform scale-95 opacity-0 transition-all duration-200" id="link-modal-content">
+            <h3 class="font-bold text-warm-text text-sm mb-1 flex items-center gap-1.5">
+                <i class="fa-solid fa-link text-khaki-500"></i> 連結至資料夾
+            </h3>
+            <p id="link-modal-hint" class="text-[11px] text-warm-muted mb-2">保留原位置並同步加入所選資料夾（數量與資料即時同步）。</p>
+            <div class="flex gap-2 mb-3 mt-2">
+                <input type="text" id="quick-link-folder-name" placeholder="快速新增資料夾..." class="flex-1 px-3 py-2 border border-warm-border rounded-xl text-xs focus:outline-none focus:border-khaki-500 bg-khaki-50">
+                <button type="button" onclick="quickAddLinkFolder()" class="px-3 py-2 bg-khaki-100 hover:bg-khaki-200 text-khaki-700 rounded-xl text-xs font-bold transition-colors shadow-sm">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+            <select id="link-target-select" size="8" class="w-full px-2 py-2 border border-warm-border rounded-xl text-base focus:outline-none focus:border-khaki-500 bg-khaki-50/50 mb-4 h-56 overflow-y-auto">
+                <!-- 動態注入階層選項 -->
+            </select>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeLinkModal()" class="px-4 py-2 text-xs font-semibold text-warm-muted">取消</button>
+                <button type="button" onclick="executeBatchLink()" class="px-4 py-2 bg-khaki-600 hover:bg-khaki-700 text-white rounded-xl text-xs font-bold">確認連結</button>
+            </div>
         </div>
-        <div id="choice-modal-body" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div>
     </div>
-  </div>
 
-  <script>
-    const WARDROBE_SCHEMA = {
-      '外套': ['長袖外', '短袖外', '背心外', '罩衫'],
-      '上衣': ['長袖', '短袖', '背心', '平口'],
-      '下裝': ['短褲', '長褲', '短裙', '長裙', '褲裙', '內搭褲'],
-      '洋裝': ['短洋裝', '長洋裝'],
-      '鞋襪': ['襪子', '布鞋', '靴子', '跟鞋', '拖鞋', '皮鞋'],
-      '配件': ['帽子', '髮飾', '耳環', '項鍊', '手飾', '包包', '腰帶', '其他']
-    };
-
-    const COLORS = [
-      { name: '白', hex: '#FFFFFF' },
-      { name: '杏', hex: '#EEDCC6' },
-      { name: '黑', hex: '#262322' },
-      { name: '粉', hex: '#F3B8C8' },
-      { name: '紅', hex: '#C84B4B' },
-      { name: '橙', hex: '#E38846' },
-      { name: '黃', hex: '#F0CF65' },
-      { name: '綠', hex: '#6F9A76' },
-      { name: '藍', hex: '#5D88B8' },
-      { name: '紫', hex: '#9A78B8' },
-      { name: '咖', hex: '#7A543E' },
-      { name: '灰', hex: '#9E9E9E' }
-    ];
-
-    const BG_PALETTE = [
-      '#FAF5EE', '#F5E6D8', '#EFE2E4', '#E5ECE6',
-      '#E4EBF2', '#EDE6F2', '#F4EDD8', '#EAE2D6'
-    ];
-
-    const DB_NAME = 'MyWardrobeDB_v1';
-    const DB_VERSION = 1;
-    let db = null;
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains('state')) {
-            database.createObjectStore('state');
-          }
-        };
-        req.onsuccess = (e) => {
-          db = e.target.result;
-          resolve(db);
-        };
-        req.onerror = (e) => reject(e);
-      });
-    }
-
-    async function loadAppState() {
-      await openDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction('state', 'readonly');
-        const store = tx.objectStore('state');
-        const req = store.get('main');
-        req.onsuccess = () => {
-          resolve(req.result || {
-            items: [],
-            superCats: [{ id: 'sc_default', name: '日常搭配', bgColor: '#FAF5EE' }],
-            folders: []
-          });
-        };
-        req.onerror = () => resolve({
-          items: [],
-          superCats: [{ id: 'sc_default', name: '日常搭配', bgColor: '#FAF5EE' }],
-          folders: []
-        });
-      });
-    }
-
-    function saveAppState() {
-      if (!db) return;
-      const tx = db.transaction('state', 'readwrite');
-      tx.objectStore('state').put(appState, 'main');
-    }
-
-    function compressImageFile(fileOrBlob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const maxDim = 1100;
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              if (width > height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', 0.86));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(fileOrBlob);
-      });
-    }
-
-    function parseTagList(rawStr) {
-      if (!rawStr) return [];
-      return rawStr
-        .split(/[\s,，.。、/#]+/)
-        .map(s => s.trim())
-        .filter(Boolean);
-    }
-
-    function renderLiveTagsPreview() {
-      const raw = document.getElementById('form-tags-input').value;
-      const tags = parseTagList(raw);
-      const previewEl = document.getElementById('live-tags-preview');
-      previewEl.innerHTML = tags
-        .map(t => `<span class="live-tag-chip">#${escapeHtml(t)}</span>`)
-        .join('');
-    }
-
-    let appState = {
-      items: [],
-      superCats: [{ id: 'sc_default', name: '日常搭配', bgColor: '#FAF5EE' }],
-      folders: []
-    };
-
-    const ui = {
-      view: 'home',
-      activeCat: '上衣',
-      activeSubCat: null,
-      activeColor: null,
-      wardrobeEditMode: false,
-      wardrobeSelectedIds: new Set(),
-      pickerMode: null,
-      editingItemId: null,
-      formImages: [],
-      formRawImages: [],
-      formCat: null,
-      formSubCat: null,
-      formColors: [],
-      zoomItemId: null,
-      zoomImgIdx: 0,
-      heartItemId: null,
-      heartSelectedSuperCatId: null,
-      heartNewSuperCatColor: '#FAF5EE',
-      activeSuperCatId: 'sc_default',
-      colEditMode: false,
-      colSelectedFolderIds: new Set(),
-      activeFolderId: null,
-      folderEditMode: false,
-      folderSelectedItemIds: new Set(),
-      newSuperCatColor: '#FAF5EE',
-      draftFolderName: '',
-      draftFolderItemIds: new Set()
-    };
-
-    /* ================= 放大照片檢視與跳回編輯 ================= */
-    function openZoomModal(itemId, startIdx = 0) {
-      const item = appState.items.find(it => it.id === itemId);
-      if (!item || !item.images || item.images.length === 0) return;
-
-      ui.zoomItemId = itemId;
-      ui.zoomImgIdx = Math.min(startIdx, item.images.length - 1);
-      renderZoomModal();
-      document.getElementById('modal-zoom-img').classList.remove('hidden');
-    }
-
-    function renderZoomModal() {
-      const item = appState.items.find(it => it.id === ui.zoomItemId);
-      if (!item || !item.images.length) return;
-
-      const idx = ui.zoomImgIdx % item.images.length;
-      document.getElementById('zoom-target-img').src = item.images[idx];
-
-      const dotsEl = document.getElementById('zoom-dots-row');
-      dotsEl.innerHTML = '';
-      if (item.images.length > 1) {
-        item.images.forEach((_, i) => {
-          const dot = document.createElement('button');
-          dot.type = 'button';
-          dot.className = 'zoom-dot-btn' + (i === idx ? ' active' : '');
-          dot.onclick = () => {
-            ui.zoomImgIdx = i;
-            renderZoomModal();
-          };
-          dotsEl.appendChild(dot);
-        });
-      }
-    }
-
-    /* ================= 裁切狀態（固定 3:4 比例） ================= */
-    const CROP_ASPECT = 3 / 4;
-    const cropState = {
-      slotIdx: 0,
-      stageW: 0,
-      stageH: 0,
-      x: 0,
-      y: 0,
-      w: 0,
-      h: 0,
-      mode: null,
-      startPointerX: 0,
-      startPointerY: 0,
-      startX: 0,
-      startY: 0,
-      startW: 0,
-      startH: 0
-    };
-
-    function openCropModal(slotIdx) {
-      const rawSrc = ui.formRawImages[slotIdx] || ui.formImages[slotIdx];
-      if (!rawSrc) return;
-      cropState.slotIdx = slotIdx;
-
-      const imgEl = document.getElementById('crop-target-img');
-      imgEl.onload = () => {
-        initCropBox();
-      };
-      imgEl.src = rawSrc;
-      document.getElementById('modal-crop-img').classList.remove('hidden');
-    }
-
-    function initCropBox() {
-      const imgEl = document.getElementById('crop-target-img');
-      const stageW = imgEl.clientWidth;
-      const stageH = imgEl.clientHeight;
-      if (!stageW || !stageH) return;
-
-      cropState.stageW = stageW;
-      cropState.stageH = stageH;
-
-      let boxW = stageW * 0.86;
-      let boxH = boxW / CROP_ASPECT;
-      if (boxH > stageH * 0.86) {
-        boxH = stageH * 0.86;
-        boxW = boxH * CROP_ASPECT;
-      }
-
-      cropState.w = boxW;
-      cropState.h = boxH;
-      cropState.x = (stageW - boxW) / 2;
-      cropState.y = (stageH - boxH) / 2;
-      renderCropBox();
-    }
-
-    function renderCropBox() {
-      const boxEl = document.getElementById('crop-box');
-      boxEl.style.left = `${cropState.x}px`;
-      boxEl.style.top = `${cropState.y}px`;
-      boxEl.style.width = `${cropState.w}px`;
-      boxEl.style.height = `${cropState.h}px`;
-    }
-
-    function setupCropInteractions() {
-      const boxEl = document.getElementById('crop-box');
-
-      const onPointerDown = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const handle = e.target.dataset?.handle;
-        cropState.mode = handle || 'move';
-        cropState.startPointerX = e.clientX;
-        cropState.startPointerY = e.clientY;
-        cropState.startX = cropState.x;
-        cropState.startY = cropState.y;
-        cropState.startW = cropState.w;
-        cropState.startH = cropState.h;
-      };
-
-      const onPointerMove = (e) => {
-        if (!cropState.mode) return;
-        e.preventDefault();
-        const dx = e.clientX - cropState.startPointerX;
-        const dy = e.clientY - cropState.startPointerY;
-        const { stageW, stageH, startX, startY, startW, startH } = cropState;
-        const minW = 48;
-
-        if (cropState.mode === 'move') {
-          let nx = Math.max(0, Math.min(stageW - startW, startX + dx));
-          let ny = Math.max(0, Math.min(stageH - startH, startY + dy));
-          cropState.x = nx;
-          cropState.y = ny;
-        } else {
-          let anchorX, anchorY, rawW;
-          if (cropState.mode === 'se') {
-            anchorX = startX;
-            anchorY = startY;
-            rawW = startW + dx;
-          } else if (cropState.mode === 'sw') {
-            anchorX = startX + startW;
-            anchorY = startY;
-            rawW = startW - dx;
-          } else if (cropState.mode === 'ne') {
-            anchorX = startX;
-            anchorY = startY + startH;
-            rawW = startW + dx;
-          } else if (cropState.mode === 'nw') {
-            anchorX = startX + startW;
-            anchorY = startY + startH;
-            rawW = startW - dx;
-          }
-
-          const maxWByX = (cropState.mode === 'se' || cropState.mode === 'ne')
-            ? (stageW - anchorX)
-            : anchorX;
-          const maxHByY = (cropState.mode === 'se' || cropState.mode === 'sw')
-            ? (stageH - anchorY)
-            : anchorY;
-          const maxW = Math.min(maxWByX, maxHByY * CROP_ASPECT);
-
-          const clampedW = Math.max(minW, Math.min(maxW, rawW));
-          const clampedH = clampedW / CROP_ASPECT;
-
-          cropState.w = clampedW;
-          cropState.h = clampedH;
-          cropState.x = (cropState.mode === 'se' || cropState.mode === 'ne')
-            ? anchorX
-            : (anchorX - clampedW);
-          cropState.y = (cropState.mode === 'se' || cropState.mode === 'sw')
-            ? anchorY
-            : (anchorY - clampedH);
-        }
-
-        renderCropBox();
-      };
-
-      const onPointerUp = () => {
-        cropState.mode = null;
-      };
-
-      boxEl.addEventListener('pointerdown', onPointerDown);
-      window.addEventListener('pointermove', onPointerMove, { passive: false });
-      window.addEventListener('pointerup', onPointerUp);
-    }
-
-    function applyCropResult() {
-      const imgEl = document.getElementById('crop-target-img');
-      if (!imgEl.naturalWidth || !cropState.stageW) return;
-
-      const scaleX = imgEl.naturalWidth / cropState.stageW;
-      const scaleY = imgEl.naturalHeight / cropState.stageH;
-
-      const sx = Math.round(cropState.x * scaleX);
-      const sy = Math.round(cropState.y * scaleY);
-      const sw = Math.round(cropState.w * scaleX);
-      const sh = Math.round(cropState.h * scaleY);
-
-      const outW = Math.min(750, Math.max(300, sw));
-      const outH = Math.round(outW / CROP_ASPECT);
-
-      const canvas = document.createElement('canvas');
-      canvas.width = outW;
-      canvas.height = outH;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, outW, outH);
-
-      ui.formImages[cropState.slotIdx] = canvas.toDataURL('image/jpeg', 0.88);
-      document.getElementById('modal-crop-img').classList.add('hidden');
-      renderCreateItemForm();
-      showToast('已套用裁切');
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 2000);
-    }
-
-    function switchView(nextView) {
-      ui.view = nextView;
-      ['home-view', 'wardrobe-view', 'collections-view', 'folder-detail-view'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-
-      const bottomNav = document.getElementById('bottom-nav-wrapper');
-      if (nextView === 'home') {
-        document.getElementById('home-view').classList.remove('hidden');
-        bottomNav.classList.remove('collapsed');
-      } else {
-        bottomNav.classList.add('collapsed');
-      }
-
-      if (nextView === 'wardrobe') {
-        document.getElementById('wardrobe-view').classList.remove('hidden');
-        renderWardrobeView();
-      } else if (nextView === 'collections') {
-        document.getElementById('collections-view').classList.remove('hidden');
-        renderCollectionsView();
-      } else if (nextView === 'folderDetail') {
-        document.getElementById('folder-detail-view').classList.remove('hidden');
-        renderFolderDetailView();
-      }
-    }
-
-    let slideTick = 0;
-    setInterval(() => {
-      slideTick++;
-      document.querySelectorAll('.dual-slider').forEach(box => {
-        const imgs = box.querySelectorAll('img');
-        const dots = box.querySelectorAll('.slide-dot');
-        if (imgs.length < 2) return;
-        const idx = slideTick % imgs.length;
-        imgs.forEach((im, i) => im.classList.toggle('slide-hidden', i !== idx));
-        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
-      });
-    }, 2400);
-
-    function renderWardrobeView() {
-      const catTabsEl = document.getElementById('drawer-cat-tabs');
-      catTabsEl.innerHTML = '';
-      Object.keys(WARDROBE_SCHEMA).forEach(cat => {
-        const btn = document.createElement('button');
-        btn.className = 'drawer-cat-tab' + (ui.activeCat === cat ? ' active' : '');
-        btn.textContent = cat;
-        btn.onclick = () => {
-          ui.activeCat = cat;
-          ui.activeSubCat = null;
-          renderWardrobeView();
-        };
-        catTabsEl.appendChild(btn);
-      });
-
-      const subRowEl = document.getElementById('drawer-subcat-row');
-      subRowEl.innerHTML = '';
-      (WARDROBE_SCHEMA[ui.activeCat] || []).forEach(sub => {
-        const chip = document.createElement('button');
-        chip.className = 'subcat-chip' + (ui.activeSubCat === sub ? ' active' : '');
-        chip.textContent = sub;
-        chip.onclick = () => {
-          ui.activeSubCat = (ui.activeSubCat === sub) ? null : sub;
-          renderWardrobeView();
-        };
-        subRowEl.appendChild(chip);
-      });
-
-      const colorRowEl = document.getElementById('drawer-color-row');
-      colorRowEl.innerHTML = '';
-      COLORS.forEach(c => {
-        const btn = document.createElement('button');
-        btn.className = 'color-dot-btn' + (ui.activeColor === c.name ? ' active' : '');
-        btn.innerHTML = `
-          <span class="color-swatch" style="background:${c.hex};"></span>
-          <span class="color-dot-label">${c.name}</span>
-        `;
-        btn.onclick = () => {
-          ui.activeColor = (ui.activeColor === c.name) ? null : c.name;
-          renderWardrobeView();
-        };
-        colorRowEl.appendChild(btn);
-      });
-
-      const pickerBanner = document.getElementById('wardrobe-picker-banner');
-      const floatControls = document.getElementById('wardrobe-floating-controls');
-      if (ui.pickerMode) {
-        pickerBanner.classList.remove('hidden');
-        floatControls.classList.add('hidden');
-        document.getElementById('picker-banner-text').textContent =
-          `已選取 ${ui.pickerMode.selectedIds.size} 項`;
-      } else {
-        pickerBanner.classList.add('hidden');
-        floatControls.classList.remove('hidden');
-      }
-
-      const editBtn = document.getElementById('btn-wardrobe-edit');
-      const editActions = document.getElementById('wardrobe-edit-actions');
-      editBtn.classList.toggle('active', ui.wardrobeEditMode);
-      editActions.classList.toggle('hidden', !ui.wardrobeEditMode);
-      document.getElementById('wardrobe-selected-count').textContent =
-        `已選 ${ui.wardrobeSelectedIds.size} 項`;
-
-      const filtered = appState.items.filter(item => {
-        if (item.category !== ui.activeCat) return false;
-        if (ui.activeSubCat && item.subCategory !== ui.activeSubCat) return false;
-        if (ui.activeColor) {
-          const itemColors = Array.isArray(item.colors)
-            ? item.colors
-            : (item.color ? [item.color] : []);
-          if (!itemColors.includes(ui.activeColor)) return false;
-        }
-        return true;
-      });
-
-      const gridEl = document.getElementById('wardrobe-grid');
-      const emptyEl = document.getElementById('wardrobe-empty');
-      gridEl.innerHTML = '';
-
-      if (filtered.length === 0) {
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-      emptyEl.classList.add('hidden');
-
-      const isCheckMode = Boolean(ui.pickerMode) || ui.wardrobeEditMode;
-      filtered.forEach(item => {
-        const card = createClothingCardElement(item, {
-          showHeart: !ui.pickerMode && !ui.wardrobeEditMode,
-          showCheckbox: isCheckMode,
-          isChecked: ui.pickerMode
-            ? ui.pickerMode.selectedIds.has(item.id)
-            : ui.wardrobeSelectedIds.has(item.id),
-          onToggleCheck: () => {
-            const targetSet = ui.pickerMode ? ui.pickerMode.selectedIds : ui.wardrobeSelectedIds;
-            if (targetSet.has(item.id)) targetSet.delete(item.id);
-            else targetSet.add(item.id);
-            renderWardrobeView();
-          },
-          onClickHeart: () => openHeartModal(item.id),
-          onClickImage: () => {
-            if (!isCheckMode) openZoomModal(item.id, 0);
-          }
-        });
-        gridEl.appendChild(card);
-      });
-    }
-
-    function createClothingCardElement(item, opts) {
-      const card = document.createElement('div');
-      card.className = 'item-card';
-
-      const imgsHtml = item.images.map((src, idx) =>
-        `<img src="${src}" class="${idx > 0 ? 'slide-hidden' : ''}" alt="服裝圖" />`
-      ).join('');
-
-      const dotsHtml = item.images.length > 1
-        ? `<div class="slide-dots">
-             <span class="slide-dot active"></span>
-             <span class="slide-dot"></span>
-           </div>`
-        : '';
-
-      const tagsHtml = (item.tags && item.tags.length > 0)
-        ? `<div class="item-tags-overlay">${item.tags.map(t => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join('')}</div>`
-        : '';
-
-      card.innerHTML = `
-        <div class="item-img-box ${item.images.length > 1 ? 'dual-slider' : ''}">
-          ${imgsHtml}
-          ${dotsHtml}
-          ${tagsHtml}
-          ${opts.showHeart ? `
-            <button class="card-heart-btn" title="加入我的搭配">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-              </svg>
-            </button>` : ''}
-          ${opts.showCheckbox ? `<div class="card-checkbox ${opts.isChecked ? 'checked' : ''}">${opts.isChecked ? '✓' : ''}</div>` : ''}
+    <!-- 移動至資料夾 Modal -->
+    <div id="move-modal" class="fixed inset-0 bg-warm-text/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden p-5 transform scale-95 opacity-0 transition-all duration-200" id="move-modal-content">
+            <h3 class="font-bold text-warm-text text-sm mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-folder-tree text-khaki-500"></i> 移動至資料夾
+            </h3>
+            <div class="flex gap-2 mb-3 mt-3">
+                <input type="text" id="quick-folder-name" placeholder="快速新增資料夾..." class="flex-1 px-3 py-2 border border-warm-border rounded-xl text-xs focus:outline-none focus:border-khaki-500 bg-khaki-50">
+                <button type="button" onclick="quickAddFolder()" class="px-3 py-2 bg-khaki-100 hover:bg-khaki-200 text-khaki-700 rounded-xl text-xs font-bold transition-colors shadow-sm">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+            <select id="move-target-select" size="8" class="w-full px-2 py-2 border border-warm-border rounded-xl text-base focus:outline-none focus:border-khaki-500 bg-khaki-50/50 mb-4 h-56 overflow-y-auto">
+                <!-- 動態注入階層選項 -->
+            </select>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeMoveModal()" class="px-4 py-2 text-xs font-semibold text-warm-muted">取消</button>
+                <button type="button" onclick="executeBatchMove()" class="px-4 py-2 bg-khaki-600 text-white rounded-xl text-xs font-bold">確認移動</button>
+            </div>
         </div>
-      `;
+    </div>
 
-      if (opts.showHeart) {
-        card.querySelector('.card-heart-btn').onclick = (e) => {
-          e.stopPropagation();
-          opts.onClickHeart();
-        };
-      }
-      if (opts.showCheckbox) {
-        card.onclick = () => opts.onToggleCheck();
-      } else if (opts.onClickImage) {
-        card.querySelector('.item-img-box').onclick = () => opts.onClickImage();
-      }
-      return card;
-    }
+    <!-- 刪除確認 Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-warm-text/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden p-5 text-center transform scale-95 opacity-0 transition-all duration-200" id="confirm-modal-content">
+            <div class="w-10 h-10 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto text-lg mb-3">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirm-title" class="font-bold text-warm-text text-sm">確認刪除？</h3>
+            <p id="confirm-msg" class="text-xs text-warm-muted mt-1 mb-4">刪除後無法復原。若刪除資料夾，其內含物品將一併刪除。</p>
+            <div class="flex flex-col gap-2">
+                <button type="button" id="confirm-secondary-btn" class="hidden w-full px-4 py-2 text-xs font-bold text-khaki-800 bg-khaki-100 hover:bg-khaki-200 rounded-xl transition-colors">僅移出此資料夾</button>
+                <div class="flex justify-center gap-2">
+                    <button type="button" onclick="closeConfirmModal()" class="flex-1 px-4 py-2 text-xs font-semibold text-warm-muted bg-khaki-50 rounded-xl">取消</button>
+                    <button type="button" id="confirm-btn" class="flex-1 px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-bold">確定刪除</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    function openCreateItemModal(editItem = null, presetCat = null) {
-      ui.editingItemId = editItem ? editItem.id : null;
-      ui.formImages = editItem ? [...editItem.images] : [];
-      ui.formRawImages = editItem ? [...editItem.images] : [];
-      ui.formCat = editItem
-        ? editItem.category
-        : (presetCat || (ui.view === 'wardrobe' ? ui.activeCat : '上衣'));
-      ui.formSubCat = editItem ? editItem.subCategory : null;
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-      if (editItem) {
-        ui.formColors = Array.isArray(editItem.colors)
-          ? [...editItem.colors]
-          : (editItem.color ? [editItem.color] : []);
-      } else {
-        ui.formColors = [];
-      }
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'inventory-app-default';
+        let firebaseApp, auth, db;
+        let currentUser = null;
+        let unsubscribeFirestore = null;
 
-      document.getElementById('create-item-modal-title').textContent =
-        editItem ? '編輯服裝檔案' : '新增服裝至衣櫃';
-      document.getElementById('btn-save-item').textContent =
-        editItem ? '儲存修改' : '加入衣櫃';
-      document.getElementById('form-tags-input').value =
-        editItem && editItem.tags ? editItem.tags.join(' ') : '';
-
-      renderLiveTagsPreview();
-      renderCreateItemForm();
-      document.getElementById('modal-create-item').classList.remove('hidden');
-    }
-
-    function renderCreateItemForm() {
-      [0, 1].forEach(idx => {
-        const slot = document.getElementById(`slot-preview-${idx}`);
-        const src = ui.formImages[idx];
-        if (src) {
-          slot.classList.add('has-img');
-          slot.innerHTML = `
-            <img src="${src}" alt="預覽${idx + 1}" />
-            <span class="crop-hint-badge">點擊裁切</span>
-            <button type="button" class="remove-slot-img" data-idx="${idx}">✕</button>
-          `;
-          slot.onclick = () => openCropModal(idx);
-          slot.querySelector('.remove-slot-img').onclick = (e) => {
-            e.stopPropagation();
-            ui.formImages.splice(idx, 1);
-            ui.formRawImages.splice(idx, 1);
-            renderCreateItemForm();
-          };
-        } else {
-          slot.classList.remove('has-img');
-          slot.onclick = null;
-          slot.innerHTML = `<span>第 ${idx + 1} 張</span>`;
-        }
-      });
-
-      const catWrap = document.getElementById('form-cat-chips');
-      catWrap.innerHTML = '';
-      Object.keys(WARDROBE_SCHEMA).forEach(cat => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'select-chip' + (ui.formCat === cat ? ' active' : '');
-        chip.textContent = cat;
-        chip.onclick = () => {
-          ui.formCat = cat;
-          ui.formSubCat = null;
-          renderCreateItemForm();
-        };
-        catWrap.appendChild(chip);
-      });
-
-      const subSec = document.getElementById('form-subcat-section');
-      const subWrap = document.getElementById('form-subcat-chips');
-      if (ui.formCat && WARDROBE_SCHEMA[ui.formCat]) {
-        subSec.classList.remove('hidden');
-        subWrap.innerHTML = '';
-        WARDROBE_SCHEMA[ui.formCat].forEach(sub => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'select-chip' + (ui.formSubCat === sub ? ' active' : '');
-          chip.textContent = sub;
-          chip.onclick = () => {
-            ui.formSubCat = sub;
-            renderCreateItemForm();
-          };
-          subWrap.appendChild(chip);
-        });
-      } else {
-        subSec.classList.add('hidden');
-      }
-
-      const colorWrap = document.getElementById('form-color-chips');
-      colorWrap.innerHTML = '';
-      COLORS.forEach(c => {
-        const isSelected = ui.formColors.includes(c.name);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'color-choice-btn' + (isSelected ? ' active' : '');
-        btn.innerHTML = `<span class="mini-dot" style="background:${c.hex};"></span><span>${c.name}</span>`;
-        btn.onclick = () => {
-          const idx = ui.formColors.indexOf(c.name);
-          if (idx >= 0) ui.formColors.splice(idx, 1);
-          else ui.formColors.push(c.name);
-          renderCreateItemForm();
-        };
-        colorWrap.appendChild(btn);
-      });
-    }
-
-    async function appendImagesToForm(fileList) {
-      for (const file of fileList) {
-        if (ui.formImages.length >= 2) {
-          showToast('最多 2 張圖片');
-          break;
-        }
-        if (!file.type.startsWith('image/')) continue;
-        const dataUrl = await compressImageFile(file);
-        ui.formImages.push(dataUrl);
-        ui.formRawImages.push(dataUrl);
-      }
-      renderCreateItemForm();
-    }
-
-    function openHeartModal(itemId) {
-      ui.heartItemId = itemId;
-      ui.heartSelectedSuperCatId = appState.superCats[0]?.id || null;
-      ui.heartNewSuperCatColor = '#FAF5EE';
-      document.getElementById('heart-new-supercat-custom-color').value = '#FAF5EE';
-      document.getElementById('heart-new-supercat-box').classList.add('hidden');
-      document.getElementById('heart-new-folder-name').value = '';
-      renderHeartModal();
-      document.getElementById('modal-heart-action').classList.remove('hidden');
-    }
-
-    function renderHeartModal() {
-      const existWrap = document.getElementById('heart-existing-folders');
-      existWrap.innerHTML = '';
-      if (appState.folders.length === 0) {
-        existWrap.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">目前尚無搭配資料夾</span>`;
-      } else {
-        appState.folders.forEach(f => {
-          const sc = appState.superCats.find(s => s.id === f.superCatId);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'select-chip';
-          btn.textContent = `${sc ? `[${sc.name}] ` : ''}${f.name}`;
-          btn.onclick = () => {
-            if (!f.itemIds.includes(ui.heartItemId)) {
-              f.itemIds.push(ui.heartItemId);
-              saveAppState();
-              showToast(`已加入「${f.name}」`);
-            } else {
-              showToast(`已在「${f.name}」中`);
-            }
-            document.getElementById('modal-heart-action').classList.add('hidden');
-          };
-          existWrap.appendChild(btn);
-        });
-      }
-
-      const scWrap = document.getElementById('heart-supercat-chips');
-      scWrap.innerHTML = '';
-      appState.superCats.forEach(sc => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'select-chip' + (ui.heartSelectedSuperCatId === sc.id ? ' active' : '');
-        chip.textContent = sc.name;
-        chip.onclick = () => {
-          ui.heartSelectedSuperCatId = sc.id;
-          document.getElementById('heart-new-supercat-box').classList.add('hidden');
-          renderHeartModal();
-        };
-        scWrap.appendChild(chip);
-      });
-
-      const addScBtn = document.createElement('button');
-      addScBtn.type = 'button';
-      addScBtn.className = 'select-chip';
-      addScBtn.style.borderStyle = 'dashed';
-      addScBtn.textContent = '＋ 建立新大類';
-      addScBtn.onclick = () => {
-        document.getElementById('heart-new-supercat-box').classList.toggle('hidden');
-      };
-      scWrap.appendChild(addScBtn);
-
-      const palEl = document.getElementById('heart-supercat-palette');
-      palEl.innerHTML = '';
-      BG_PALETTE.forEach(hex => {
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = 'bg-swatch-btn' + (ui.heartNewSuperCatColor === hex ? ' active' : '');
-        dot.style.background = hex;
-        dot.onclick = () => {
-          ui.heartNewSuperCatColor = hex;
-          document.getElementById('heart-new-supercat-custom-color').value = hex;
-          renderHeartModal();
-        };
-        palEl.appendChild(dot);
-      });
-    }
-
-    function renderCollectionsView() {
-      const currentSc = appState.superCats.find(s => s.id === ui.activeSuperCatId) || appState.superCats[0];
-      ui.activeSuperCatId = currentSc.id;
-
-      const viewEl = document.getElementById('collections-view');
-      viewEl.style.backgroundColor = currentSc.bgColor || '#FAF5EE';
-      document.getElementById('current-supercat-label').textContent = currentSc.name;
-
-      document.getElementById('btn-col-edit').classList.toggle('active', ui.colEditMode);
-      document.getElementById('col-edit-actions').classList.toggle('hidden', !ui.colEditMode);
-
-      const folders = appState.folders.filter(f => f.superCatId === currentSc.id);
-      const gridEl = document.getElementById('folders-grid');
-      const emptyEl = document.getElementById('folders-empty');
-      gridEl.innerHTML = '';
-
-      if (folders.length === 0) {
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-      emptyEl.classList.add('hidden');
-
-      folders.forEach(folder => {
-        const coverImgs = folder.itemIds
-          .map(id => appState.items.find(it => it.id === id)?.images?.[0])
-          .filter(Boolean)
-          .slice(0, 3);
-
-        const card = document.createElement('div');
-        card.className = 'folder-card';
-        const isChecked = ui.colSelectedFolderIds.has(folder.id);
-
-        card.innerHTML = `
-          <div class="folder-collage count-${coverImgs.length}">
-            ${coverImgs.length === 0 ? '＋' : coverImgs.map(src => `<img src="${src}" alt="封面" />`).join('')}
-            ${ui.colEditMode ? `<div class="card-checkbox ${isChecked ? 'checked' : ''}">${isChecked ? '✓' : ''}</div>` : ''}
-          </div>
-          <div class="folder-name">${escapeHtml(folder.name)}</div>
-        `;
-
-        card.onclick = () => {
-          if (ui.colEditMode) {
-            if (ui.colSelectedFolderIds.has(folder.id)) ui.colSelectedFolderIds.delete(folder.id);
-            else ui.colSelectedFolderIds.add(folder.id);
-            renderCollectionsView();
-          } else {
-            ui.activeFolderId = folder.id;
-            ui.folderEditMode = false;
-            ui.folderSelectedItemIds.clear();
-            switchView('folderDetail');
-          }
-        };
-        gridEl.appendChild(card);
-      });
-    }
-
-    function renderSuperCatPopover() {
-      const listEl = document.getElementById('supercat-popover-list');
-      listEl.innerHTML = '';
-      appState.superCats.forEach(sc => {
-        const row = document.createElement('div');
-        row.className = 'category-popover-item' + (sc.id === ui.activeSuperCatId ? ' active' : '');
-        row.innerHTML = `
-          <span class="cat-color-badge" style="background:${sc.bgColor};"></span>
-          <span>${escapeHtml(sc.name)}</span>
-        `;
-        row.onclick = () => {
-          ui.activeSuperCatId = sc.id;
-          ui.colEditMode = false;
-          ui.colSelectedFolderIds.clear();
-          document.getElementById('supercat-popover').classList.add('hidden');
-          renderCollectionsView();
-        };
-        listEl.appendChild(row);
-      });
-    }
-
-    function renderFolderDetailView() {
-      const folder = appState.folders.find(f => f.id === ui.activeFolderId);
-      if (!folder) {
-        switchView('collections');
-        return;
-      }
-      const sc = appState.superCats.find(s => s.id === folder.superCatId);
-      document.getElementById('folder-detail-view').style.backgroundColor = sc?.bgColor || '#FAF5EE';
-      document.getElementById('folder-detail-title').textContent = folder.name;
-
-      const folderItems = folder.itemIds
-        .map(id => appState.items.find(it => it.id === id))
-        .filter(Boolean);
-
-      document.getElementById('folder-detail-count').textContent = `${folderItems.length} 件單品`;
-      document.getElementById('btn-folder-edit').classList.toggle('active', ui.folderEditMode);
-      document.getElementById('folder-edit-actions').classList.toggle('hidden', !ui.folderEditMode);
-
-      const gridEl = document.getElementById('folder-items-grid');
-      const emptyEl = document.getElementById('folder-items-empty');
-      gridEl.innerHTML = '';
-
-      if (folderItems.length === 0) {
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-      emptyEl.classList.add('hidden');
-
-      folderItems.forEach(item => {
-        const card = createClothingCardElement(item, {
-          showHeart: false,
-          showCheckbox: ui.folderEditMode,
-          isChecked: ui.folderSelectedItemIds.has(item.id),
-          onToggleCheck: () => {
-            if (ui.folderSelectedItemIds.has(item.id)) ui.folderSelectedItemIds.delete(item.id);
-            else ui.folderSelectedItemIds.add(item.id);
-            renderFolderDetailView();
-          },
-          onClickImage: () => {
-            if (!ui.folderEditMode) openZoomModal(item.id, 0);
-          }
-        });
-        gridEl.appendChild(card);
-      });
-    }
-
-    function openCreateSuperCatModal() {
-      ui.newSuperCatColor = '#FAF5EE';
-      document.getElementById('input-supercat-name').value = '';
-      document.getElementById('input-supercat-custom-color').value = '#FAF5EE';
-      renderSuperCatPalette();
-      document.getElementById('modal-create-supercat').classList.remove('hidden');
-    }
-
-    function renderSuperCatPalette() {
-      const pal = document.getElementById('supercat-color-palette');
-      pal.innerHTML = '';
-      BG_PALETTE.forEach(hex => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'bg-swatch-btn' + (ui.newSuperCatColor === hex ? ' active' : '');
-        btn.style.background = hex;
-        btn.onclick = () => {
-          ui.newSuperCatColor = hex;
-          document.getElementById('input-supercat-custom-color').value = hex;
-          renderSuperCatPalette();
-        };
-        pal.appendChild(btn);
-      });
-    }
-
-    function openCreateFolderModal(preserveDraft = false) {
-      if (!preserveDraft) {
-        ui.draftFolderName = '';
-        ui.draftFolderItemIds = new Set();
-      }
-      document.getElementById('input-folder-name').value = ui.draftFolderName;
-      document.getElementById('draft-folder-picked-count').textContent = ui.draftFolderItemIds.size;
-      document.getElementById('modal-create-folder').classList.remove('hidden');
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      appState = await loadAppState();
-      setupCropInteractions();
-
-      document.getElementById('btn-zoom-close').onclick = () => {
-        document.getElementById('modal-zoom-img').classList.add('hidden');
-      };
-      document.getElementById('modal-zoom-img').onclick = (e) => {
-        if (e.target.id === 'modal-zoom-img') {
-          document.getElementById('modal-zoom-img').classList.add('hidden');
-        }
-      };
-      document.getElementById('btn-zoom-edit').onclick = () => {
-        const targetItem = appState.items.find(it => it.id === ui.zoomItemId);
-        document.getElementById('modal-zoom-img').classList.add('hidden');
-        if (targetItem) openCreateItemModal(targetItem);
-      };
-
-      document.getElementById('form-tags-input').addEventListener('input', renderLiveTagsPreview);
-
-      document.getElementById('btn-crop-reset').onclick = () => initCropBox();
-      document.getElementById('btn-crop-confirm').onclick = () => applyCropResult();
-
-      document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.onclick = () => {
-          document.getElementById(btn.dataset.close).classList.add('hidden');
-        };
-      });
-
-      document.querySelectorAll('.nav-cat-btn').forEach(btn => {
-        btn.onclick = () => {
-          ui.activeCat = btn.dataset.cat;
-          ui.activeSubCat = null;
-          ui.activeColor = null;
-          ui.wardrobeEditMode = false;
-          ui.wardrobeSelectedIds.clear();
-          switchView('wardrobe');
-        };
-      });
-
-      document.getElementById('btn-open-create-item').onclick = () => openCreateItemModal(null, null);
-      document.getElementById('btn-wardrobe-quick-add').onclick = () => openCreateItemModal(null, ui.activeCat);
-
-      document.getElementById('btn-open-collections').onclick = () => {
-        ui.colEditMode = false;
-        ui.colSelectedFolderIds.clear();
-        switchView('collections');
-      };
-
-      document.getElementById('btn-wardrobe-back').onclick = () => {
-        if (ui.pickerMode) {
-          const prevTarget = ui.pickerMode.target;
-          ui.pickerMode = null;
-          if (prevTarget === 'newFolder') {
-            switchView('collections');
-            openCreateFolderModal(true);
-          } else {
-            switchView('folderDetail');
-          }
-          return;
-        }
-        ui.wardrobeEditMode = false;
-        ui.wardrobeSelectedIds.clear();
-        switchView('home');
-      };
-
-      document.getElementById('btn-wardrobe-top').onclick = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      };
-
-      document.getElementById('btn-wardrobe-edit').onclick = () => {
-        ui.wardrobeEditMode = !ui.wardrobeEditMode;
-        if (!ui.wardrobeEditMode) ui.wardrobeSelectedIds.clear();
-        renderWardrobeView();
-      };
-
-      document.getElementById('btn-wardrobe-delete').onclick = () => {
-        if (ui.wardrobeSelectedIds.size === 0) {
-          showToast('請先勾選項目');
-          return;
-        }
-        const delSet = ui.wardrobeSelectedIds;
-        appState.items = appState.items.filter(it => !delSet.has(it.id));
-        appState.folders.forEach(f => {
-          f.itemIds = f.itemIds.filter(id => !delSet.has(id));
-        });
-        delSet.clear();
-        ui.wardrobeEditMode = false;
-        saveAppState();
-        renderWardrobeView();
-        showToast('已刪除');
-      };
-
-      document.getElementById('btn-wardrobe-edit-item').onclick = () => {
-        if (ui.wardrobeSelectedIds.size !== 1) {
-          showToast('請勾選 1 項');
-          return;
-        }
-        const [targetId] = [...ui.wardrobeSelectedIds];
-        const targetItem = appState.items.find(it => it.id === targetId);
-        if (targetItem) openCreateItemModal(targetItem);
-      };
-
-      document.getElementById('btn-confirm-picker').onclick = () => {
-        if (!ui.pickerMode) return;
-        const picked = [...ui.pickerMode.selectedIds];
-        const target = ui.pickerMode.target;
-        const folderId = ui.pickerMode.folderId;
-        ui.pickerMode = null;
-
-        if (target === 'newFolder') {
-          ui.draftFolderItemIds = new Set(picked);
-          switchView('collections');
-          openCreateFolderModal(true);
-        } else if (target === 'existingFolder') {
-          const folder = appState.folders.find(f => f.id === folderId);
-          if (folder) {
-            picked.forEach(id => {
-              if (!folder.itemIds.includes(id)) folder.itemIds.push(id);
-            });
-            saveAppState();
-            showToast(`已加入 ${picked.length} 件`);
-          }
-          switchView('folderDetail');
-        }
-      };
-
-      document.getElementById('btn-pick-album').onclick = () => {
-        document.getElementById('file-input-album').click();
-      };
-      document.getElementById('file-input-album').onchange = async (e) => {
-        await appendImagesToForm(e.target.files);
-        e.target.value = '';
-      };
-
-      document.getElementById('btn-paste-img').onclick = async () => {
         try {
-          const clipboardItems = await navigator.clipboard.read();
-          let found = false;
-          for (const cItem of clipboardItems) {
-            const imgType = cItem.types.find(t => t.startsWith('image/'));
-            if (imgType) {
-              const blob = await cItem.getType(imgType);
-              await appendImagesToForm([blob]);
-              found = true;
+            if (typeof __firebase_config !== 'undefined') {
+                const config = JSON.parse(__firebase_config);
+                firebaseApp = initializeApp(config);
+                auth = getAuth(firebaseApp);
+                db = getFirestore(firebaseApp);
             }
-          }
-          if (!found) showToast('剪貼簿無圖片');
-        } catch (err) {
-          showToast('請長按貼上圖片或開啟剪貼簿權限');
-        }
-      };
-
-      document.addEventListener('paste', async (e) => {
-        if (document.getElementById('modal-create-item').classList.contains('hidden')) return;
-        const files = e.clipboardData?.files;
-        if (files && files.length > 0) {
-          await appendImagesToForm(files);
-        }
-      });
-
-      document.getElementById('btn-save-item').onclick = () => {
-        if (ui.formImages.length === 0) {
-          showToast('請至少加入 1 張圖片');
-          return;
-        }
-        if (!ui.formCat || !ui.formSubCat) {
-          showToast('請選擇分類與款式');
-          return;
-        }
-        if (ui.formColors.length === 0) {
-          showToast('請至少選擇 1 個顏色');
-          return;
+        } catch (e) {
+            console.warn("Firebase 初始化跳過或配置有誤，將使用本地 Mode:", e);
         }
 
-        const rawTags = document.getElementById('form-tags-input').value.trim();
-        const tags = parseTagList(rawTags);
+        window.folders = [];
+        window.items = [];
+        window.currentFolderId = null;
+        window.selectedFolders = new Set();
+        window.selectedItems = new Set();
+        window.currentImageBase64 = '';
+        window.confirmActionCallback = null;
+        window.confirmSecondaryCallback = null;
 
-        if (ui.editingItemId) {
-          const item = appState.items.find(it => it.id === ui.editingItemId);
-          if (item) {
-            item.images = [...ui.formImages];
-            item.category = ui.formCat;
-            item.subCategory = ui.formSubCat;
-            item.colors = [...ui.formColors];
-            item.color = ui.formColors[0];
-            item.tags = tags;
-          }
-          ui.wardrobeEditMode = false;
-          ui.wardrobeSelectedIds.clear();
-          showToast('已更新');
-        } else {
-          appState.items.unshift({
-            id: 'item_' + Date.now(),
-            images: [...ui.formImages],
-            category: ui.formCat,
-            subCategory: ui.formSubCat,
-            colors: [...ui.formColors],
-            color: ui.formColors[0],
-            tags,
-            createdAt: Date.now()
-          });
-          showToast('已加入衣櫃');
+        window.sortColumn = null;
+        window.sortDirection = 'none';
+
+        const DEFAULT_FOLDERS = [
+            { id: 'f_clothes', name: '服飾', color: '#B8977E', parentId: null, createdAt: 1 },
+            { id: 'f_tops', name: '上衣', color: '#8C674E', parentId: 'f_clothes', createdAt: 2 },
+            { id: 'f_bottoms', name: '下裝', color: '#6E4E3A', parentId: 'f_clothes', createdAt: 3 }
+        ];
+        const DEFAULT_ITEMS = [
+            {
+                id: 'i_1', name: '純棉竹節面料T恤', note: '白色 M 碼', price: 390, quantity: 24, folderId: 'f_tops', folderIds: ['f_tops'], image: '',
+                style: { fontWeight: '500', color: '#3A322C', bgColor: '#FFFFFF' }, createdAt: 4
+            },
+            {
+                id: 'i_2', name: '設計感彎刀牛仔褲', note: '復古藍', price: 890, quantity: 15, folderId: 'f_bottoms', folderIds: ['f_bottoms'], image: '',
+                style: { fontWeight: '700', color: '#523A2B', bgColor: '#FAF8F5' }, createdAt: 5
+            }
+        ];
+
+        function normalizeItemFolders(item) {
+            let ids = [];
+            if (Array.isArray(item.folderIds)) {
+                ids = [...item.folderIds];
+            } else if (item.folderId !== undefined && item.folderId !== null) {
+                ids = [item.folderId];
+            }
+            ids = Array.from(new Set(ids));
+            item.folderIds = ids;
+            item.folderId = ids.length > 0 ? ids[0] : null;
+            return item;
         }
 
-        saveAppState();
-        document.getElementById('modal-create-item').classList.add('hidden');
-        if (ui.view === 'wardrobe') renderWardrobeView();
-      };
-
-      document.getElementById('heart-new-supercat-custom-color').oninput = (e) => {
-        ui.heartNewSuperCatColor = e.target.value;
-      };
-
-      document.getElementById('btn-heart-create-supercat').onclick = () => {
-        const name = document.getElementById('heart-new-supercat-name').value.trim();
-        if (!name) {
-          showToast('請輸入大類名稱');
-          return;
+        function normalizeAllData() {
+            window.items = (window.items || []).map(normalizeItemFolders);
         }
-        const newSc = {
-          id: 'sc_' + Date.now(),
-          name,
-          bgColor: ui.heartNewSuperCatColor
-        };
-        appState.superCats.push(newSc);
-        ui.heartSelectedSuperCatId = newSc.id;
-        saveAppState();
-        document.getElementById('heart-new-supercat-name').value = '';
-        document.getElementById('heart-new-supercat-box').classList.add('hidden');
-        renderHeartModal();
-        showToast('已建立大類');
-      };
 
-      document.getElementById('btn-heart-create-folder').onclick = () => {
-        const folderName = document.getElementById('heart-new-folder-name').value.trim();
-        if (!ui.heartSelectedSuperCatId) {
-          showToast('請選擇大類');
-          return;
+        function isItemInFolder(item, folderId) {
+            const ids = Array.isArray(item.folderIds) ? item.folderIds : (item.folderId !== undefined && item.folderId !== null ? [item.folderId] : []);
+            if (folderId === null) {
+                return ids.length === 0 || ids.includes(null);
+            }
+            return ids.includes(folderId);
         }
-        if (!folderName) {
-          showToast('請輸入資料夾名稱');
-          return;
+
+        function getFilteredItemsForCurrentView() {
+            const localSearchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            const globalSearchQuery = document.getElementById('global-search-input').value.toLowerCase().trim();
+
+            if (globalSearchQuery) {
+                return window.items.filter(i => i.name.toLowerCase().includes(globalSearchQuery));
+            }
+            let currentItems = window.items.filter(i => isItemInFolder(i, window.currentFolderId));
+            if (localSearchQuery) {
+                currentItems = currentItems.filter(i => i.name.toLowerCase().includes(localSearchQuery));
+            }
+            return currentItems;
         }
-        appState.folders.unshift({
-          id: 'fld_' + Date.now(),
-          superCatId: ui.heartSelectedSuperCatId,
-          name: folderName,
-          itemIds: [ui.heartItemId]
-        });
-        saveAppState();
-        document.getElementById('modal-heart-action').classList.add('hidden');
-        showToast('已建立並加入');
-      };
 
-      document.getElementById('btn-col-back').onclick = () => {
-        document.getElementById('supercat-popover').classList.add('hidden');
-        switchView('home');
-      };
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadLocalData();
 
-      document.getElementById('btn-col-top').onclick = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      };
+            if (auth) {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    try {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } catch (e) {
+                        console.warn("Custom token sign-in failed:", e);
+                    }
+                }
 
-      document.getElementById('btn-open-supercat-menu').onclick = (e) => {
-        e.stopPropagation();
-        const pop = document.getElementById('supercat-popover');
-        if (pop.classList.contains('hidden')) {
-          renderSuperCatPopover();
-          pop.classList.remove('hidden');
-        } else {
-          pop.classList.add('hidden');
-        }
-      };
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        setupCloudSync(user.uid);
+                    } else {
+                        if (unsubscribeFirestore) unsubscribeFirestore();
+                        loadLocalData();
+                        renderView();
+                    }
+                });
+            } else {
+                renderView();
+            }
 
-      document.getElementById('btn-popover-add-supercat').onclick = () => {
-        document.getElementById('supercat-popover').classList.add('hidden');
-        openCreateSuperCatModal();
-      };
-
-      document.getElementById('btn-col-create').onclick = () => {
-        openCreateFolderModal(false);
-      };
-
-      document.getElementById('input-supercat-custom-color').oninput = (e) => {
-        ui.newSuperCatColor = e.target.value;
-      };
-      document.getElementById('btn-save-supercat').onclick = () => {
-        const name = document.getElementById('input-supercat-name').value.trim();
-        if (!name) {
-          showToast('請輸入大類名稱');
-          return;
-        }
-        const newSc = {
-          id: 'sc_' + Date.now(),
-          name,
-          bgColor: ui.newSuperCatColor
-        };
-        appState.superCats.push(newSc);
-        ui.activeSuperCatId = newSc.id;
-        saveAppState();
-        document.getElementById('modal-create-supercat').classList.add('hidden');
-        renderCollectionsView();
-        showToast('已建立大類');
-      };
-
-      document.getElementById('btn-folder-pick-from-wardrobe').onclick = () => {
-        ui.draftFolderName = document.getElementById('input-folder-name').value;
-        document.getElementById('modal-create-folder').classList.add('hidden');
-        ui.pickerMode = {
-          target: 'newFolder',
-          selectedIds: new Set(ui.draftFolderItemIds)
-        };
-        ui.activeCat = '上衣';
-        ui.activeSubCat = null;
-        ui.activeColor = null;
-        switchView('wardrobe');
-      };
-
-      document.getElementById('btn-save-folder').onclick = () => {
-        const name = document.getElementById('input-folder-name').value.trim();
-        if (!name) {
-          showToast('請輸入資料夾名稱');
-          return;
-        }
-        appState.folders.unshift({
-          id: 'fld_' + Date.now(),
-          superCatId: ui.activeSuperCatId,
-          name,
-          itemIds: [...ui.draftFolderItemIds]
-        });
-        saveAppState();
-        document.getElementById('modal-create-folder').classList.add('hidden');
-        renderCollectionsView();
-        showToast('已建立資料夾');
-      };
-
-      document.getElementById('btn-col-edit').onclick = () => {
-        ui.colEditMode = !ui.colEditMode;
-        if (!ui.colEditMode) ui.colSelectedFolderIds.clear();
-        renderCollectionsView();
-      };
-
-      document.getElementById('btn-col-delete').onclick = () => {
-        if (ui.colSelectedFolderIds.size === 0) {
-          showToast('請先勾選資料夾');
-          return;
-        }
-        appState.folders = appState.folders.filter(f => !ui.colSelectedFolderIds.has(f.id));
-        ui.colSelectedFolderIds.clear();
-        ui.colEditMode = false;
-        saveAppState();
-        renderCollectionsView();
-        showToast('已刪除');
-      };
-
-      document.getElementById('btn-col-move').onclick = () => {
-        if (ui.colSelectedFolderIds.size === 0) {
-          showToast('請先勾選資料夾');
-          return;
-        }
-        document.getElementById('choice-modal-title').textContent = '移動至哪個大類？';
-        const body = document.getElementById('choice-modal-body');
-        body.innerHTML = '';
-        appState.superCats.forEach(sc => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'soft-btn';
-          btn.style.padding = '11px';
-          btn.textContent = sc.name;
-          btn.onclick = () => {
-            appState.folders.forEach(f => {
-              if (ui.colSelectedFolderIds.has(f.id)) f.superCatId = sc.id;
+            document.getElementById('item-text-color').addEventListener('input', e => document.getElementById('item-text-color-hex').value = e.target.value.toUpperCase());
+            document.getElementById('item-bg-color').addEventListener('input', e => document.getElementById('item-bg-color-hex').value = e.target.value.toUpperCase());
+            
+            document.getElementById('folder-color-input').addEventListener('input', e => document.getElementById('folder-color-hex').value = e.target.value.toUpperCase());
+            document.getElementById('folder-color-hex').addEventListener('input', e => {
+                if(/^#[0-9A-F]{6}$/i.test(e.target.value)) {
+                    document.getElementById('folder-color-input').value = e.target.value;
+                }
             });
-            ui.colSelectedFolderIds.clear();
-            ui.colEditMode = false;
-            saveAppState();
-            document.getElementById('modal-choice').classList.add('hidden');
-            renderCollectionsView();
-            showToast('已移動');
-          };
-          body.appendChild(btn);
+            
+            document.addEventListener('paste', handleGlobalPaste);
         });
-        document.getElementById('modal-choice').classList.remove('hidden');
-      };
 
-      document.getElementById('btn-folder-back').onclick = () => {
-        switchView('collections');
-      };
-
-      document.getElementById('btn-folder-edit').onclick = () => {
-        ui.folderEditMode = !ui.folderEditMode;
-        if (!ui.folderEditMode) ui.folderSelectedItemIds.clear();
-        renderFolderDetailView();
-      };
-
-      document.getElementById('btn-folder-remove-items').onclick = () => {
-        if (ui.folderSelectedItemIds.size === 0) {
-          showToast('請先勾選項目');
-          return;
+        function setupCloudSync(userId) {
+            if (!db) return;
+            const docRef = doc(db, 'artifacts', appId, 'users', userId, 'userData', 'inventory');
+            
+            unsubscribeFirestore = onSnapshot(docRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    window.folders = data.folders || [];
+                    window.items = data.items || [];
+                    normalizeAllData();
+                    saveToLocalStorage(); 
+                    renderView();
+                } else {
+                    saveData();
+                }
+            }, (err) => {
+                console.error("Firestore sync error:", err);
+            });
         }
-        const folder = appState.folders.find(f => f.id === ui.activeFolderId);
-        if (folder) {
-          folder.itemIds = folder.itemIds.filter(id => !ui.folderSelectedItemIds.has(id));
-          saveAppState();
-        }
-        ui.folderSelectedItemIds.clear();
-        ui.folderEditMode = false;
-        renderFolderDetailView();
-        showToast('已從此搭配資料夾移除');
-      };
 
-      document.getElementById('btn-folder-add-items').onclick = () => {
-        ui.pickerMode = {
-          target: 'existingFolder',
-          folderId: ui.activeFolderId,
-          selectedIds: new Set()
+        function loadLocalData() {
+            try {
+                const storedFolders = localStorage.getItem('khaki_nested_folders');
+                const storedItems = localStorage.getItem('khaki_nested_items');
+                window.folders = storedFolders ? JSON.parse(storedFolders) : DEFAULT_FOLDERS;
+                window.items = storedItems ? JSON.parse(storedItems) : DEFAULT_ITEMS;
+                normalizeAllData();
+                if (!storedFolders) saveToLocalStorage();
+            } catch (e) {
+                window.folders = DEFAULT_FOLDERS;
+                window.items = DEFAULT_ITEMS;
+                normalizeAllData();
+            }
+        }
+
+        function saveToLocalStorage() {
+            normalizeAllData();
+            localStorage.setItem('khaki_nested_folders', JSON.stringify(window.folders));
+            localStorage.setItem('khaki_nested_items', JSON.stringify(window.items));
+        }
+
+        window.saveData = function() {
+            saveToLocalStorage();
+            if (currentUser && db) {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'userData', 'inventory');
+                setDoc(docRef, {
+                    folders: window.folders,
+                    items: window.items,
+                    updatedAt: Date.now()
+                }).catch(err => console.error("Cloud save failed:", err));
+            }
         };
-        ui.activeCat = '上衣';
-        ui.activeSubCat = null;
-        ui.activeColor = null;
-        switchView('wardrobe');
-      };
-    });
-  </script>
+
+        window.showToast = function(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-khaki-700' : type === 'error' ? 'bg-rose-600' : 'bg-warm-text';
+            toast.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold transition-all duration-300 opacity-0 transform translate-y-2`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('opacity-0', 'translate-y-2'), 10);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        };
+
+        window.openExportModal = function() {
+            const modal = document.getElementById('export-modal');
+            const content = document.getElementById('export-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
+        };
+
+        window.closeExportModal = function() {
+            const modal = document.getElementById('export-modal');
+            const content = document.getElementById('export-modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        };
+
+        window.exportData = function(format) {
+            const scope = document.querySelector('input[name="export-scope"]:checked').value;
+            
+            let targetItems = [];
+            if (scope === 'current') {
+                targetItems = window.items.filter(i => isItemInFolder(i, window.currentFolderId));
+            } else {
+                targetItems = [...window.items];
+            }
+
+            if (targetItems.length === 0) {
+                showToast("此範圍內沒有任何商品可以匯出", "error");
+                return;
+            }
+
+            const tableData = targetItems.map(item => {
+                const ids = item.folderIds || [];
+                const names = ids.map(fid => {
+                    if (fid === null) return '主目錄';
+                    const f = window.folders.find(x => x.id === fid);
+                    return f ? f.name : null;
+                }).filter(Boolean);
+                const folderName = names.length > 0 ? names.join('、') : '主目錄';
+
+                return {
+                    "資料夾位置": folderName,
+                    "商品名稱": item.name,
+                    "備註/規格": item.note || '',
+                    "價格": item.price || 0,
+                    "數量": item.quantity
+                };
+            });
+
+            const timestamp = new Date().getTime();
+
+            if (format === 'excel') {
+                const worksheet = XLSX.utils.json_to_sheet(tableData);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "庫存清單");
+                XLSX.writeFile(workbook, `庫存清單_${timestamp}.xlsx`);
+                closeExportModal();
+                showToast('成功匯出 Excel 表格！', 'success');
+            } else if (format === 'pdf') {
+                const tempDiv = document.createElement('div');
+                tempDiv.style.padding = '20px';
+                tempDiv.style.fontFamily = "'Noto Sans TC', sans-serif";
+                
+                let html = `
+                    <h2 style="text-align: center; font-size: 18px; margin-bottom: 15px; color: #3A322C;">庫存清單清冊</h2>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; color: #3A322C;">
+                        <thead>
+                            <tr style="background-color: #F4EFEA;">
+                                <th style="border: 1px solid #E8E3DD; padding: 8px;">資料夾位置</th>
+                                <th style="border: 1px solid #E8E3DD; padding: 8px;">商品名稱</th>
+                                <th style="border: 1px solid #E8E3DD; padding: 8px;">備註/規格</th>
+                                <th style="border: 1px solid #E8E3DD; padding: 8px;">價格</th>
+                                <th style="border: 1px solid #E8E3DD; padding: 8px;">數量</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                tableData.forEach(row => {
+                    html += `
+                        <tr>
+                            <td style="border: 1px solid #E8E3DD; padding: 8px;">${escapeHtml(row['資料夾位置'])}</td>
+                            <td style="border: 1px solid #E8E3DD; padding: 8px;">${escapeHtml(row['商品名稱'])}</td>
+                            <td style="border: 1px solid #E8E3DD; padding: 8px;">${escapeHtml(row['備註/規格'])}</td>
+                            <td style="border: 1px solid #E8E3DD; padding: 8px; text-align: right;">$${row['價格']}</td>
+                            <td style="border: 1px solid #E8E3DD; padding: 8px; text-align: center;">${row['數量']}</td>
+                        </tr>
+                    `;
+                });
+                html += `</tbody></table>`;
+                tempDiv.innerHTML = html;
+                
+                const opt = {
+                    margin:       10,
+                    filename:     `庫存清單_${timestamp}.pdf`,
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2 },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                showToast('正在產生 PDF，請稍候...', 'info');
+                html2pdf().set(opt).from(tempDiv).save().then(() => {
+                    closeExportModal();
+                    showToast('成功匯出 PDF 表格！', 'success');
+                });
+            }
+        };
+
+        window.toggleSort = function(type) {
+            if (window.sortColumn !== type) {
+                window.sortColumn = type;
+                window.sortDirection = type === 'name' ? 'asc' : 'desc'; 
+            } else {
+                if (type === 'name') {
+                    if (window.sortDirection === 'asc') window.sortDirection = 'desc';
+                    else { window.sortColumn = null; window.sortDirection = 'none'; }
+                } else {
+                    if (window.sortDirection === 'desc') window.sortDirection = 'asc';
+                    else { window.sortColumn = null; window.sortDirection = 'none'; }
+                }
+            }
+            renderItemsTable();
+        };
+
+        function updateSortHeaderIcons() {
+            const nameIcon = document.getElementById('sort-icon-name');
+            const priceIcon = document.getElementById('sort-icon-price');
+            const qtyIcon = document.getElementById('sort-icon-quantity');
+
+            nameIcon.innerHTML = `<i class="fa-solid fa-sort text-[9px]"></i>`;
+            priceIcon.innerHTML = `<i class="fa-solid fa-sort text-[9px]"></i>`;
+            qtyIcon.innerHTML = `<i class="fa-solid fa-sort text-[9px]"></i>`;
+
+            if (window.sortColumn === 'name') {
+                if (window.sortDirection === 'asc') nameIcon.innerHTML = `<i class="fa-solid fa-sort-up text-khaki-700 font-bold"></i>`;
+                else if (window.sortDirection === 'desc') nameIcon.innerHTML = `<i class="fa-solid fa-sort-down text-khaki-700 font-bold"></i>`;
+            } else if (window.sortColumn === 'price') {
+                if (window.sortDirection === 'desc') priceIcon.innerHTML = `<i class="fa-solid fa-sort-down text-khaki-700 font-bold"></i>`;
+                else if (window.sortDirection === 'asc') priceIcon.innerHTML = `<i class="fa-solid fa-sort-up text-khaki-700 font-bold"></i>`;
+            } else if (window.sortColumn === 'quantity') {
+                if (window.sortDirection === 'desc') qtyIcon.innerHTML = `<i class="fa-solid fa-sort-down text-khaki-700 font-bold"></i>`;
+                else if (window.sortDirection === 'asc') qtyIcon.innerHTML = `<i class="fa-solid fa-sort-up text-khaki-700 font-bold"></i>`;
+            }
+        }
+
+        window.renderView = function() {
+            renderBreadcrumbs();
+            renderFolderGrid();
+            renderItemsTable();
+            updateBatchUI();
+        };
+
+        window.handleGlobalSearch = function() {
+            const globalQuery = document.getElementById('global-search-input').value;
+            if (globalQuery) {
+                document.getElementById('search-input').value = '';
+            }
+            renderView();
+        };
+
+        window.handleLocalSearch = function() {
+            const localQuery = document.getElementById('search-input').value;
+            if (localQuery) {
+                document.getElementById('global-search-input').value = ''; 
+            }
+            renderView();
+        };
+
+        function renderBreadcrumbs() {
+            const container = document.getElementById('breadcrumbs');
+            container.innerHTML = '';
+
+            const path = [];
+            let curr = window.folders.find(f => f.id === window.currentFolderId);
+            while (curr) {
+                path.unshift(curr);
+                curr = window.folders.find(f => f.id === curr.parentId);
+            }
+
+            const rootBtn = document.createElement('button');
+            rootBtn.onclick = () => navigateTo(null);
+            rootBtn.className = `hover:text-khaki-600 transition-colors ${window.currentFolderId === null ? 'font-bold text-khaki-700' : ''}`;
+            rootBtn.innerHTML = '<i class="fa-solid fa-house text-[10px]"></i> 主目錄';
+            container.appendChild(rootBtn);
+
+            path.forEach((folder, index) => {
+                const sep = document.createElement('span');
+                sep.className = 'text-warm-border px-1';
+                sep.textContent = '›';
+                container.appendChild(sep);
+
+                const btn = document.createElement('button');
+                btn.onclick = () => navigateTo(folder.id);
+                btn.className = `hover:text-khaki-600 transition-colors truncate max-w-[120px] ${index === path.length - 1 ? 'font-bold text-khaki-700' : ''}`;
+                btn.textContent = folder.name;
+                container.appendChild(btn);
+            });
+        }
+
+        window.navigateTo = function(folderId) {
+            window.currentFolderId = folderId;
+            document.getElementById('search-input').value = '';
+            document.getElementById('global-search-input').value = '';
+            clearSelection();
+            renderView();
+        };
+
+        function renderFolderGrid() {
+            const section = document.getElementById('folder-section');
+            const grid = document.getElementById('folder-grid');
+            grid.innerHTML = '';
+            
+            if (document.getElementById('global-search-input').value.trim()) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            const childFolders = window.folders.filter(f => f.parentId === window.currentFolderId);
+            
+            if (childFolders.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+
+            childFolders.forEach(folder => {
+                const isSelected = window.selectedFolders.has(folder.id);
+                const card = document.createElement('div');
+                
+                card.className = `relative aspect-square rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between shadow-sm cursor-pointer hover:shadow-md transition-transform active:scale-95 border-2 ${isSelected ? 'border-khaki-700' : 'border-transparent opacity-90'}`;
+                
+                if (folder.color) {
+                    card.style.backgroundColor = folder.color;
+                    card.style.backgroundImage = 'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(0,0,0,0.2) 100%)';
+                } else {
+                    card.classList.add('folder-card-bg');
+                }
+
+                card.onclick = (e) => {
+                    if(e.target.type !== 'checkbox') navigateTo(folder.id);
+                };
+
+                const cbWrapper = document.createElement('div');
+                cbWrapper.className = 'absolute top-2 left-2 z-10';
+                cbWrapper.innerHTML = `<input type="checkbox" class="round-checkbox" ${isSelected ? 'checked' : ''}>`;
+                
+                const cb = cbWrapper.querySelector('input');
+                cb.onclick = (e) => {
+                    e.stopPropagation();
+                    toggleFolderSelection(folder.id);
+                };
+
+                const content = document.createElement('div');
+                content.className = 'mt-auto text-white';
+                content.innerHTML = `
+                    <i class="fa-solid fa-folder text-xl sm:text-2xl mb-1 opacity-80"></i>
+                    <div class="font-bold text-[11px] sm:text-xs truncate tracking-wide">${escapeHtml(folder.name)}</div>
+                `;
+
+                card.appendChild(cbWrapper);
+                card.appendChild(content);
+                grid.appendChild(card);
+            });
+        }
+
+        window.renderItemsTable = function() {
+            updateSortHeaderIcons();
+
+            const tbody = document.getElementById('items-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const globalSearchQuery = document.getElementById('global-search-input').value.toLowerCase().trim();
+            
+            document.getElementById('item-section-title').innerHTML = globalSearchQuery ? '全區搜尋結果' : '內容商品';
+            let currentItems = getFilteredItemsForCurrentView();
+
+            if (window.sortColumn === 'name') {
+                currentItems.sort((a, b) => {
+                    const res = a.name.localeCompare(b.name, 'zh-TW');
+                    return window.sortDirection === 'asc' ? res : -res;
+                });
+            } else if (window.sortColumn === 'price') {
+                currentItems.sort((a, b) => {
+                    const pa = Number(a.price) || 0;
+                    const pb = Number(b.price) || 0;
+                    return window.sortDirection === 'asc' ? pa - pb : pb - pa;
+                });
+            } else if (window.sortColumn === 'quantity') {
+                currentItems.sort((a, b) => {
+                    return window.sortDirection === 'asc' ? a.quantity - b.quantity : b.quantity - a.quantity;
+                });
+            } else {
+                currentItems.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            }
+            
+            document.getElementById('item-count').textContent = currentItems.length;
+            tbody.innerHTML = '';
+
+            if (currentItems.length === 0) {
+                emptyState.classList.remove('hidden');
+                document.getElementById('select-all-items').checked = false;
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            let allItemsSelected = true;
+
+            currentItems.forEach(item => {
+                const isSelected = window.selectedItems.has(item.id);
+                if (!isSelected) allItemsSelected = false;
+
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-warm-border/60 hover:opacity-95 transition-opacity';
+                tr.style.backgroundColor = item.style.bgColor || '#FFFFFF';
+
+                const displayPrice = (item.price !== undefined && item.price !== null && item.price !== '') ? `$${item.price}` : '-';
+
+                let folderBadge = '';
+                if (globalSearchQuery) {
+                    const ids = item.folderIds || [];
+                    const names = ids.map(fid => {
+                        if (fid === null) return '主目錄';
+                        const f = window.folders.find(x => x.id === fid);
+                        return f ? f.name : null;
+                    }).filter(Boolean);
+                    const labelText = names.length > 0 ? names.join('、') : '主目錄';
+                    folderBadge = `<span class="inline-block bg-warm-border/40 text-warm-text px-1.5 py-0.5 rounded text-[9px] mr-1 mb-0.5"><i class="fa-solid fa-folder text-[8px] mr-0.5 opacity-70"></i>${escapeHtml(labelText)}</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="p-1 sm:p-2 text-center">
+                        <input type="checkbox" onchange="toggleItemSelection('${item.id}')" ${isSelected ? 'checked' : ''} class="w-3.5 h-3.5 text-khaki-600 rounded border-warm-border cursor-pointer accent-khaki-600">
+                    </td>
+                    <td class="py-2 px-0.5 sm:px-1">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-khaki-50 border border-warm-border overflow-hidden flex items-center justify-center">
+                            ${item.image ? `<img src="${item.image}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-box text-khaki-300"></i>`}
+                        </div>
+                    </td>
+                    <td class="py-2 px-1 min-w-0">
+                        <div style="color:${item.style.color}; font-weight:${item.style.fontWeight};" class="text-xs sm:text-sm truncate">
+                            ${escapeHtml(item.name)}
+                        </div>
+                        ${(item.note || globalSearchQuery) ? `<div style="color:${item.style.color};" class="text-[10px] opacity-80 truncate mt-0.5 flex flex-wrap items-center">${folderBadge}<span>${escapeHtml(item.note || '')}</span></div>` : ''}
+                    </td>
+                    <td class="py-2 px-0.5 text-center font-bold text-[11px] sm:text-xs" style="color:${item.style.color};">
+                        ${displayPrice}
+                    </td>
+                    <td class="py-2 px-0.5 text-center">
+                        <div class="inline-flex items-center bg-white border border-warm-border rounded-lg shadow-2xs overflow-hidden">
+                            <button onclick="updateQty('${item.id}', -1)" class="w-5 h-5 sm:w-7 sm:h-7 text-warm-text hover:bg-khaki-100 flex items-center justify-center"><i class="fa-solid fa-minus text-[8px] sm:text-[9px]"></i></button>
+                            <input type="number" value="${item.quantity}" onchange="setQty('${item.id}', this.value)" class="w-7 sm:w-10 h-5 sm:h-7 text-center text-xs font-bold text-khaki-800 border-x border-warm-border focus:outline-none p-0">
+                            <button onclick="updateQty('${item.id}', 1)" class="w-5 h-5 sm:w-7 sm:h-7 text-warm-text hover:bg-khaki-100 flex items-center justify-center"><i class="fa-solid fa-plus text-[8px] sm:text-[9px]"></i></button>
+                        </div>
+                    </td>
+                    <td class="py-2 pr-1 text-center">
+                        <button onclick="openItemModal('${item.id}')" class="p-1 transition-opacity hover:opacity-70" style="color:${item.style.color};">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('select-all-items').checked = allItemsSelected;
+        };
+
+        window.updateQty = function(id, delta) {
+            const item = window.items.find(i => i.id === id);
+            if(item) { item.quantity = Math.max(0, item.quantity + delta); saveData(); renderItemsTable(); }
+        };
+        window.setQty = function(id, val) {
+            const item = window.items.find(i => i.id === id);
+            if(item) { item.quantity = Math.max(0, parseInt(val)||0); saveData(); renderItemsTable(); }
+        };
+
+        function toggleFolderSelection(id) {
+            if(window.selectedFolders.has(id)) window.selectedFolders.delete(id);
+            else window.selectedFolders.add(id);
+            renderFolderGrid(); updateBatchUI();
+        }
+        window.toggleItemSelection = function(id) {
+            if(window.selectedItems.has(id)) window.selectedItems.delete(id);
+            else window.selectedItems.add(id);
+            renderItemsTable(); updateBatchUI();
+        };
+        window.toggleSelectAllItems = function() {
+            const currentItems = getFilteredItemsForCurrentView();
+            const isAll = currentItems.length > 0 && currentItems.every(i => window.selectedItems.has(i.id));
+            if(isAll) currentItems.forEach(i => window.selectedItems.delete(i.id));
+            else currentItems.forEach(i => window.selectedItems.add(i.id));
+            renderItemsTable(); updateBatchUI();
+        };
+        window.clearSelection = function() {
+            window.selectedFolders.clear();
+            window.selectedItems.clear();
+            renderFolderGrid();
+            renderItemsTable();
+            updateBatchUI();
+        };
+        
+        function updateBatchUI() {
+            const bar = document.getElementById('batch-action-bar');
+            const total = window.selectedFolders.size + window.selectedItems.size;
+            document.getElementById('batch-count').textContent = total;
+            
+            const editBtn = document.getElementById('batch-edit-btn');
+            if (total === 1) {
+                editBtn.classList.remove('hidden');
+            } else {
+                editBtn.classList.add('hidden');
+            }
+
+            const onlyItemsSelected = window.selectedItems.size > 0 && window.selectedFolders.size === 0;
+            const copyBtn = document.getElementById('batch-copy-btn');
+            const linkBtn = document.getElementById('batch-link-btn');
+            if (onlyItemsSelected) {
+                copyBtn.classList.remove('hidden');
+                linkBtn.classList.remove('hidden');
+            } else {
+                copyBtn.classList.add('hidden');
+                linkBtn.classList.add('hidden');
+            }
+
+            if(total > 0) {
+                bar.classList.remove('translate-y-24', 'opacity-0');
+            } else {
+                bar.classList.add('translate-y-24', 'opacity-0');
+            }
+        }
+
+        window.handleBatchCopy = function() {
+            if (window.selectedItems.size === 0) return;
+
+            let count = 0;
+            window.selectedItems.forEach(itemId => {
+                const item = window.items.find(i => i.id === itemId);
+                if (item) {
+                    const newItem = JSON.parse(JSON.stringify(item));
+                    newItem.id = 'i_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+                    newItem.createdAt = Date.now();
+                    newItem.name = item.name + ' (複製)';
+                    normalizeItemFolders(newItem);
+                    window.items.push(newItem);
+                    count++;
+                }
+            });
+
+            saveData();
+            clearSelection();
+            renderView();
+            showToast(`已成功複製 ${count} 項商品`, 'success');
+        };
+
+        function populateFolderSelect(selectId, disableFolderIds = new Set()) {
+            const select = document.getElementById(selectId);
+            const currentValue = select.value;
+            select.innerHTML = '<option value="root">📁 主目錄 (Root)</option>';
+
+            const buildOptions = (parentId, depth) => {
+                const children = window.folders.filter(f => f.parentId === parentId);
+                children.forEach(child => {
+                    const option = document.createElement('option');
+                    option.value = child.id;
+                    option.innerHTML = '&nbsp;'.repeat(depth * 4) + '└ ' + escapeHtml(child.name);
+                    if (disableFolderIds.has(child.id)) {
+                        option.disabled = true;
+                        option.className = 'text-warm-border italic';
+                    }
+                    select.appendChild(option);
+                    buildOptions(child.id, depth + 1);
+                });
+            };
+            buildOptions(null, 1);
+
+            if (currentValue && select.querySelector(`option[value="${currentValue}"]`)) {
+                select.value = currentValue;
+            }
+        }
+
+        window.openBatchLinkModal = function() {
+            if (window.selectedItems.size === 0) return;
+            populateFolderSelect('link-target-select');
+            document.getElementById('quick-link-folder-name').value = '';
+
+            const modal = document.getElementById('link-modal');
+            const content = document.getElementById('link-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
+        };
+
+        window.closeLinkModal = function() {
+            const modal = document.getElementById('link-modal');
+            const content = document.getElementById('link-modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        };
+
+        window.quickAddLinkFolder = function() {
+            const input = document.getElementById('quick-link-folder-name');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const select = document.getElementById('link-target-select');
+            let targetVal = select.value;
+            let parentId = null;
+
+            if (targetVal && targetVal !== 'root') {
+                const selectedOption = select.options[select.selectedIndex];
+                if (!selectedOption.disabled) parentId = targetVal;
+            }
+
+            const newFolder = {
+                id: 'f_' + Date.now(),
+                name,
+                color: '#B8977E',
+                parentId: parentId,
+                createdAt: Date.now()
+            };
+
+            window.folders.push(newFolder);
+            saveData();
+
+            input.value = '';
+            populateFolderSelect('link-target-select');
+            select.value = newFolder.id;
+            showToast('已快速建立資料夾', 'success');
+
+            if (window.currentFolderId === parentId) renderFolderGrid();
+        };
+
+        window.executeBatchLink = function() {
+            const targetVal = document.getElementById('link-target-select').value;
+            if (!targetVal) return;
+            const targetId = targetVal === 'root' ? null : targetVal;
+
+            let linkedCount = 0;
+            window.selectedItems.forEach(itemId => {
+                const item = window.items.find(i => i.id === itemId);
+                if (item) {
+                    normalizeItemFolders(item);
+                    if (!item.folderIds.includes(targetId)) {
+                        item.folderIds.push(targetId);
+                        item.folderId = item.folderIds[0];
+                        linkedCount++;
+                    }
+                }
+            });
+
+            saveData();
+            closeLinkModal();
+            clearSelection();
+            renderView();
+            if (linkedCount > 0) {
+                showToast(`已連結 ${linkedCount} 項商品（資料即時同步）`, 'success');
+            } else {
+                showToast('所選商品已在此資料夾中', 'info');
+            }
+        };
+
+        window.handleBatchEdit = function() {
+            if (window.selectedFolders.size === 1 && window.selectedItems.size === 0) {
+                const folderId = Array.from(window.selectedFolders)[0];
+                openFolderModal(folderId);
+            } else if (window.selectedFolders.size === 0 && window.selectedItems.size === 1) {
+                const itemId = Array.from(window.selectedItems)[0];
+                openItemModal(itemId);
+            }
+        };
+
+        function populateMoveOptions() {
+            const invalidTargets = new Set();
+            window.selectedFolders.forEach(fid => {
+                invalidTargets.add(fid);
+                const addDescendants = (parentId) => {
+                    window.folders.filter(f => f.parentId === parentId).forEach(child => {
+                        invalidTargets.add(child.id);
+                        addDescendants(child.id);
+                    });
+                };
+                addDescendants(fid);
+            });
+            populateFolderSelect('move-target-select', invalidTargets);
+        }
+
+        window.openBatchMoveModal = function() {
+            populateMoveOptions();
+            document.getElementById('quick-folder-name').value = '';
+            
+            const modal = document.getElementById('move-modal');
+            const content = document.getElementById('move-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
+        };
+
+        window.closeMoveModal = function() {
+            const modal = document.getElementById('move-modal');
+            const content = document.getElementById('move-modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        };
+
+        window.quickAddFolder = function() {
+            const input = document.getElementById('quick-folder-name');
+            const name = input.value.trim();
+            if(!name) return;
+
+            const select = document.getElementById('move-target-select');
+            let targetVal = select.value;
+            let parentId = null;
+
+            if (targetVal && targetVal !== 'root') {
+                const selectedOption = select.options[select.selectedIndex];
+                if (!selectedOption.disabled) parentId = targetVal;
+            }
+
+            const newFolder = {
+                id: 'f_' + Date.now(),
+                name,
+                color: '#B8977E',
+                parentId: parentId,
+                createdAt: Date.now()
+            };
+
+            window.folders.push(newFolder);
+            saveData();
+            
+            input.value = '';
+            populateMoveOptions();
+            select.value = newFolder.id;
+            showToast('已快速建立資料夾', 'success');
+            
+            if(window.currentFolderId === parentId) renderFolderGrid();
+        };
+
+        window.executeBatchMove = function() {
+            const targetVal = document.getElementById('move-target-select').value;
+            if(!targetVal) return;
+            const targetId = targetVal === 'root' ? null : targetVal;
+
+            window.selectedFolders.forEach(id => {
+                const f = window.folders.find(x => x.id === id);
+                if(f) f.parentId = targetId;
+            });
+
+            const globalSearchQuery = document.getElementById('global-search-input').value.trim();
+            window.selectedItems.forEach(id => {
+                const i = window.items.find(x => x.id === id);
+                if(i) {
+                    normalizeItemFolders(i);
+                    if (!globalSearchQuery) {
+                        i.folderIds = i.folderIds.filter(fid => fid !== window.currentFolderId);
+                    } else {
+                        i.folderIds = [];
+                    }
+                    if (!i.folderIds.includes(targetId)) {
+                        i.folderIds.push(targetId);
+                    }
+                    i.folderId = i.folderIds[0];
+                }
+            });
+
+            saveData();
+            closeMoveModal();
+            clearSelection();
+            showToast('已成功移動項目', 'success');
+        };
+
+        function deleteSelectedItemsCompletely() {
+            window.items = window.items.filter(i => !window.selectedItems.has(i.id));
+        }
+
+        window.confirmBatchDelete = function() {
+            const total = window.selectedFolders.size + window.selectedItems.size;
+            const globalSearchQuery = document.getElementById('global-search-input').value.trim();
+
+            const hasMultiLinkedItems = !globalSearchQuery && window.currentFolderId !== null && Array.from(window.selectedItems).some(id => {
+                const item = window.items.find(i => i.id === id);
+                return item && Array.isArray(item.folderIds) && item.folderIds.length > 1;
+            });
+
+            if (hasMultiLinkedItems && window.selectedFolders.size === 0) {
+                openConfirmModal(
+                    `處理這 ${total} 項商品？`,
+                    '部分商品已連結至其他資料夾。您可以選擇僅移出目前資料夾，或從所有地方徹底刪除。',
+                    () => {
+                        deleteSelectedItemsCompletely();
+                        saveData();
+                        clearSelection();
+                        showToast('已徹底刪除選取商品', 'success');
+                    },
+                    () => {
+                        window.selectedItems.forEach(id => {
+                            const item = window.items.find(i => i.id === id);
+                            if (item) {
+                                normalizeItemFolders(item);
+                                item.folderIds = item.folderIds.filter(fid => fid !== window.currentFolderId);
+                                item.folderId = item.folderIds[0] || null;
+                            }
+                        });
+                        saveData();
+                        clearSelection();
+                        showToast('已移出此資料夾（其他連結保留）', 'success');
+                    }
+                );
+                return;
+            }
+
+            openConfirmModal(`確認刪除這 ${total} 個項目？`, '刪除資料夾會將其內部的所有資料夾與商品一併刪除。', () => {
+                deleteSelectedItemsCompletely();
+
+                const foldersToDelete = new Set(window.selectedFolders);
+                const addDescendants = (parentId) => {
+                    window.folders.filter(f => f.parentId === parentId).forEach(child => {
+                        foldersToDelete.add(child.id);
+                        addDescendants(child.id);
+                    });
+                };
+                window.selectedFolders.forEach(fid => addDescendants(fid));
+
+                window.folders = window.folders.filter(f => !foldersToDelete.has(f.id));
+                window.items.forEach(item => {
+                    normalizeItemFolders(item);
+                    item.folderIds = item.folderIds.filter(fid => !foldersToDelete.has(fid));
+                    item.folderId = item.folderIds[0] || null;
+                });
+                window.items = window.items.filter(item => !foldersToDelete.has(item.folderId) && item.folderIds.length > 0 || item.folderIds.includes(null));
+
+                saveData();
+                clearSelection();
+                showToast('已刪除選取項目', 'success');
+            });
+        };
+
+        window.openFolderModal = function(folderId = null) {
+            const title = document.getElementById('folder-modal-title');
+            const idInput = document.getElementById('folder-id-input');
+            const nameInput = document.getElementById('folder-name-input');
+            const colorInput = document.getElementById('folder-color-input');
+            const colorHex = document.getElementById('folder-color-hex');
+
+            if (folderId) {
+                const folder = window.folders.find(f => f.id === folderId);
+                if (folder) {
+                    title.textContent = '編輯資料夾';
+                    idInput.value = folder.id;
+                    nameInput.value = folder.name;
+                    const c = folder.color || '#B8977E';
+                    colorInput.value = c;
+                    colorHex.value = c.toUpperCase();
+                }
+            } else {
+                title.textContent = '新增資料夾';
+                idInput.value = '';
+                nameInput.value = '';
+                colorInput.value = '#B8977E';
+                colorHex.value = '#B8977E';
+            }
+
+            const modal = document.getElementById('folder-modal');
+            const content = document.getElementById('folder-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                nameInput.focus();
+            }, 10);
+        };
+
+        window.closeFolderModal = function() {
+            const modal = document.getElementById('folder-modal');
+            const content = document.getElementById('folder-modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        };
+
+        window.handleFolderSubmit = function(e) {
+            e.preventDefault();
+            const id = document.getElementById('folder-id-input').value;
+            const name = document.getElementById('folder-name-input').value.trim();
+            const color = document.getElementById('folder-color-hex').value.trim();
+            if(!name) return;
+
+            if (id) {
+                const folder = window.folders.find(f => f.id === id);
+                if (folder) {
+                    folder.name = name;
+                    folder.color = color;
+                }
+            } else {
+                window.folders.push({
+                    id: 'f_' + Date.now(),
+                    name,
+                    color,
+                    parentId: window.currentFolderId,
+                    createdAt: Date.now()
+                });
+            }
+
+            saveData();
+            closeFolderModal();
+            clearSelection();
+            renderView();
+            showToast(id ? '資料夾更新成功' : '資料夾建立成功', 'success');
+        };
+
+        window.openItemModal = function(itemId = null) {
+            const form = document.getElementById('item-form');
+            form.reset();
+            window.currentImageBase64 = '';
+            document.getElementById('image-preview').classList.add('hidden');
+            document.getElementById('remove-image-btn').classList.add('hidden');
+            
+            if(itemId) {
+                document.getElementById('item-modal-title').innerHTML = '<i class="fa-solid fa-pen text-khaki-500"></i> 編輯商品';
+                const item = window.items.find(i => i.id === itemId);
+                if(item) {
+                    document.getElementById('item-id').value = item.id;
+                    document.getElementById('item-name').value = item.name;
+                    document.getElementById('item-note').value = item.note || '';
+                    document.getElementById('item-price').value = item.price !== undefined ? item.price : '';
+                    document.getElementById('item-quantity').value = item.quantity;
+                    document.getElementById('item-font-weight').value = item.style.fontWeight;
+                    document.getElementById('item-text-color').value = item.style.color;
+                    document.getElementById('item-text-color-hex').value = item.style.color;
+                    document.getElementById('item-bg-color').value = item.style.bgColor;
+                    document.getElementById('item-bg-color-hex').value = item.style.bgColor;
+                    if(item.image) {
+                        window.currentImageBase64 = item.image;
+                        const img = document.getElementById('image-preview');
+                        img.src = item.image;
+                        img.classList.remove('hidden');
+                        document.getElementById('remove-image-btn').classList.remove('hidden');
+                    }
+                }
+            } else {
+                document.getElementById('item-modal-title').innerHTML = '<i class="fa-solid fa-box text-khaki-500"></i> 新增商品';
+                document.getElementById('item-id').value = '';
+                document.getElementById('item-price').value = '0';
+            }
+
+            const modal = document.getElementById('item-modal');
+            const content = document.getElementById('item-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
+        };
+
+        window.closeItemModal = function() {
+            const modal = document.getElementById('item-modal');
+            const content = document.getElementById('item-modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        };
+
+        window.processImageFile = function(file) {
+            if(!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    const maxDim = 300; 
+                    if (width > height) {
+                        if (width > maxDim) { height = Math.round((height * maxDim) / width); width = maxDim; }
+                    } else {
+                        if (height > maxDim) { width = Math.round((width * maxDim) / height); height = maxDim; }
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    window.currentImageBase64 = canvas.toDataURL('image/jpeg', 0.75);
+                    const preview = document.getElementById('image-preview');
+                    preview.src = window.currentImageBase64;
+                    preview.classList.remove('hidden');
+                    document.getElementById('remove-image-btn').classList.remove('hidden');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.handleImageSelect = function(e) {
+            if(e.target.files && e.target.files[0]) {
+                processImageFile(e.target.files[0]);
+            }
+        };
+
+        function handleGlobalPaste(e) {
+            const itemModal = document.getElementById('item-modal');
+            if (itemModal && !itemModal.classList.contains('hidden')) {
+                const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+                for (let index in items) {
+                    const item = items[index];
+                    if (item.kind === 'file' && item.type.startsWith('image/')) {
+                        const file = item.getAsFile();
+                        processImageFile(file);
+                        e.preventDefault();
+                        showToast('成功貼上圖片', 'success');
+                        break;
+                    }
+                }
+            }
+        }
+
+        window.handlePasteButton = async function() {
+            try {
+                if (!navigator.clipboard || !navigator.clipboard.read) {
+                    showToast('您的瀏覽器不支援直接讀取剪貼簿，請使用 Ctrl+V 貼上', 'error');
+                    return;
+                }
+                const clipboardItems = await navigator.clipboard.read();
+                for (const clipboardItem of clipboardItems) {
+                    const imageTypes = clipboardItem.types.filter(type => type.startsWith('image/'));
+                    for (const imageType of imageTypes) {
+                        const blob = await clipboardItem.getType(imageType);
+                        processImageFile(blob);
+                        showToast('成功貼上圖片', 'success');
+                        return;
+                    }
+                }
+                showToast('剪貼簿中沒有找到圖片', 'error');
+            } catch (err) {
+                console.error(err);
+                showToast('無法自動讀取剪貼簿，請直接在畫面上按 Ctrl+V 貼上', 'error');
+            }
+        };
+
+        window.removeImage = function() {
+            window.currentImageBase64 = '';
+            document.getElementById('image-preview').classList.add('hidden');
+            document.getElementById('remove-image-btn').classList.add('hidden');
+            document.getElementById('item-image-input').value = '';
+        };
+
+        window.handleItemSubmit = function(e) {
+            e.preventDefault();
+            const id = document.getElementById('item-id').value;
+            const name = document.getElementById('item-name').value.trim();
+            const priceVal = document.getElementById('item-price').value;
+
+            const data = {
+                name,
+                note: document.getElementById('item-note').value.trim(),
+                price: priceVal !== '' ? Number(priceVal) : 0,
+                quantity: parseInt(document.getElementById('item-quantity').value)||0,
+                image: window.currentImageBase64,
+                style: {
+                    fontWeight: document.getElementById('item-font-weight').value,
+                    color: document.getElementById('item-text-color-hex').value,
+                    bgColor: document.getElementById('item-bg-color-hex').value
+                }
+            };
+
+            if(id) {
+                const idx = window.items.findIndex(i => i.id === id);
+                if(idx > -1) {
+                    const existing = normalizeItemFolders(window.items[idx]);
+                    window.items[idx] = normalizeItemFolders({ ...existing, ...data });
+                }
+            } else {
+                const initialFolders = [window.currentFolderId];
+                window.items.push(normalizeItemFolders({
+                    id: 'i_' + Date.now(),
+                    createdAt: Date.now(),
+                    folderId: window.currentFolderId,
+                    folderIds: initialFolders,
+                    ...data
+                }));
+            }
+
+            saveData();
+            closeItemModal();
+            clearSelection();
+            renderItemsTable();
+            showToast('商品已儲存', 'success');
+        };
+
+        function openConfirmModal(title, msg, callback, secondaryCallback = null) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').textContent = msg;
+            window.confirmActionCallback = callback;
+            window.confirmSecondaryCallback = secondaryCallback;
+
+            const secBtn = document.getElementById('confirm-secondary-btn');
+            if (secondaryCallback) {
+                secBtn.classList.remove('hidden');
+            } else {
+                secBtn.classList.add('hidden');
+            }
+            
+            const modal = document.getElementById('confirm-modal');
+            const content = document.getElementById('confirm-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
+        }
+
+        window.closeConfirmModal = function() {
+            const modal = document.getElementById('confirm-modal');
+            const content = document.getElementById('confirm-modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+            window.confirmActionCallback = null;
+            window.confirmSecondaryCallback = null;
+        };
+
+        document.getElementById('confirm-secondary-btn').onclick = () => {
+            if(window.confirmSecondaryCallback) window.confirmSecondaryCallback();
+            closeConfirmModal();
+        };
+
+        document.getElementById('confirm-btn').onclick = () => {
+            if(window.confirmActionCallback) window.confirmActionCallback();
+            closeConfirmModal();
+        };
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
 </body>
 </html>
+
